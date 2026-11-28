@@ -22,13 +22,16 @@ def discover_roles() -> list[str]:
     return sorted(path.name for path in roles_directory.iterdir() if path.is_dir())
 
 
-def discover_scenarios() -> list[dict[str, str]]:
+def discover_scenarios(selected_roles: set[str] | None = None) -> list[dict[str, str]]:
     """Return all discovered Molecule scenarios."""
     scenarios = []
 
     for molecule_file in sorted(pathlib.Path("roles").glob("*/molecule/*/molecule.yml")):
         scenario_directory = molecule_file.parent
         role_directory = scenario_directory.parent.parent
+
+        if selected_roles is not None and role_directory.name not in selected_roles:
+            continue
 
         scenarios.append(
             {
@@ -226,7 +229,8 @@ def write_coverage_summary(path: str, coverage: str) -> None:
 def discover_command(args: argparse.Namespace) -> None:
     """Handle the discovery command."""
     roles = discover_roles()
-    scenarios = discover_scenarios()
+    selected_roles = set(json.loads(args.selected_roles)) if args.selected_roles else None
+    scenarios = discover_scenarios(selected_roles)
 
     write_output(args.roles_output, roles, scenarios)
     write_discovery_summary(args.summary_output, roles, scenarios)
@@ -254,6 +258,7 @@ def build_parser() -> argparse.ArgumentParser:
     discover = subparsers.add_parser("discover")
     discover.add_argument("--roles-output", required=True)
     discover.add_argument("--summary-output", required=True)
+    discover.add_argument("--selected-roles")
     discover.set_defaults(func=discover_command)
 
     coverage = subparsers.add_parser("coverage")

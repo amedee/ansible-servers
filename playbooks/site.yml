@@ -21,45 +21,72 @@
       }}
 
   roles:
-    - swapfile
-    - apt
-    - base_linux
-    - localepurge
-    - hadori
-    - etckeeper
-    - etc_aliases
-    - apt_listchanges
-    - unattended_upgrades
-    - journald
-    - munin_node
-    - postfix
-    - magic
+    - role: swapfile
+      tags: [swapfile]
+    - role: apt
+      tags: [apt]
+    - role: base_linux
+      tags: [base_linux]
+    - role: localepurge
+      tags: [localepurge]
+    - role: hadori
+      tags: [hadori]
+    - role: etckeeper
+      tags: [etckeeper]
+    - role: etc_aliases
+      tags: [etc_aliases]
+    - role: apt_listchanges
+      tags: [apt_listchanges]
+    - role: unattended_upgrades
+      tags: [unattended_upgrades]
+    - role: journald
+      tags: [journald]
+    - role: munin_node
+      tags: [munin_node]
+    - role: postfix
+      tags: [postfix]
+    - role: magic
+      tags: [magic]
 
 - name: Configure Mail-in-a-Box servers
   hosts: mailservers
   gather_facts: false
 
   roles:
-    - environment
-    - imapsync
-    - mailinabox
-    - dovecot
-    - duplicity
-    - munin
+    - role: environment
+      tags: [environment]
+    - role: imapsync
+      tags: [imapsync]
+    - role: mailinabox
+      tags: [mailinabox]
+    - role: dovecot
+      tags: [dovecot]
+    - role: duplicity
+      tags: [duplicity]
+    - role: munin
+      tags: [munin]
 
 - name: Configure WordPress servers
   hosts: blogs
   gather_facts: false
 
   roles:
-    - mysql
-    - redis
-    - php
-    - nginx
-    - letsencrypt
-    - keyring
-    - wpcli
-    - wp
+    - role: mysql
+      tags: [mysql]
+    - role: redis
+      tags: [redis]
+    - role: php
+      tags: [php]
+    - role: nginx
+      tags: [nginx]
+    - role: letsencrypt
+      tags: [letsencrypt]
+    - role: keyring
+      tags: [keyring]
+    - role: wpcli
+      tags: [wpcli]
+    - role: wp
+      tags: [wp]
 
 - name: Reboot servers if needed
   hosts: all

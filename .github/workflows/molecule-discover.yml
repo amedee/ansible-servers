@@ -3,6 +3,17 @@ name: 🧪 Molecule Discovery
 
 on: # yamllint disable-line rule:truthy
   workflow_call:
+    inputs:
+      selected_roles:
+        description: JSON array of roles to discover, or all roles when omitted
+        required: false
+        type: string
+        default: '[]'
+      full_suite:
+        description: Discover scenarios for all roles
+        required: false
+        type: boolean
+        default: true
     outputs:
       roles:
         description: All Ansible roles in the repository
@@ -36,7 +47,15 @@ jobs:
 
       - name: Discover roles and scenarios
         id: discover
+        env:
+          SELECTED_ROLES: ${{ inputs.selected_roles }}
+          FULL_SUITE: ${{ inputs.full_suite }}
         run: |
-          python3 .github/scripts/molecule_coverage.py discover \
+          arguments=()
+          if [[ "${FULL_SUITE}" != "true" ]]; then
+            arguments+=(--selected-roles "${SELECTED_ROLES}")
+          fi
+
+          python3 .github/scripts/molecule_coverage.py discover "${arguments[@]}" \
             --roles-output "${GITHUB_OUTPUT}" \
             --summary-output "${GITHUB_STEP_SUMMARY}"

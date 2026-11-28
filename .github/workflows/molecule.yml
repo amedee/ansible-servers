@@ -11,15 +11,33 @@ on: # yamllint disable-line rule:truthy
     paths:
       - 'roles/**'
       - 'playbooks/**'
+      - 'inventory/**'
+      - 'group_vars/**'
+      - 'host_vars/**'
       - 'requirements.yml'
+      - 'requirements.txt'
       - 'ansible.cfg'
       - 'requirements-molecule.txt'
       - '.github/actions/setup-python-pip/**'
       - '.github/actions/restore-ansible-cache/**'
+      - '.github/scripts/ansible_changes.py'
+      - '.github/scripts/molecule_coverage.py'
+      - '.github/scripts/test_ansible_changes.py'
       - '.github/workflows/molecule-discover.yml'
       - '.github/workflows/molecule.yml'
       - '!**/*.md'
   workflow_call:
+    inputs:
+      mode:
+        description: Change classification from the caller
+        required: false
+        type: string
+        default: full
+      roles:
+        description: JSON array of changed role names
+        required: false
+        type: string
+        default: '[]'
   workflow_dispatch:
 
 concurrency:
@@ -33,13 +51,50 @@ permissions:
   contents: read
 
 jobs:
+  detect:
+    name: 🔍 Detect changed Ansible roles
+    runs-on: ubuntu-26.04
+
+    outputs:
+      mode: ${{ steps.detect.outputs.mode || inputs.mode || 'full' }}
+      roles: ${{ steps.detect.outputs.roles || inputs.roles || '[]' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test Ansible change detection
+        run: python3 .github/scripts/test_ansible_changes.py
+
+      - name: Detect changed Ansible roles
+        id: detect
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 .github/scripts/ansible_changes.py \
+            --base "${BASE_SHA}" \
+            --head "${HEAD_SHA}" \
+            --output "${GITHUB_OUTPUT}"
+
   discover:
     name: 🔍 Discover scenarios
+    needs: detect
     uses: ./.github/workflows/molecule-discover.yml
+    with:
+      selected_roles: ${{ needs.detect.outputs.roles }}
+      full_suite: ${{ needs.detect.outputs.mode == 'full' }}
 
   molecule:
     name: ${{ matrix.scenario.role }}-${{ matrix.scenario.scenario }}
-    needs: discover
+    needs:
+      - detect
+      - discover
+    if: needs.detect.outputs.mode != 'none'
 
     runs-on: ubuntu-26.04
 

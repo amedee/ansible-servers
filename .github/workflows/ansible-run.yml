@@ -14,6 +14,12 @@ on: # yamllint disable-line rule:truthy
           - web
           - mail
   workflow_call:
+    inputs:
+      role_tags:
+        description: Comma-separated role tags to deploy, or empty for the full playbook
+        required: false
+        type: string
+        default: ''
     secrets:
       SSH_PRIVATE_KEY:
         required: true
@@ -30,6 +36,7 @@ jobs:
     uses: ./.github/workflows/deploy-host.yml
     with:
       host: amedee.be
+      role_tags: ${{ inputs.role_tags }}
     secrets:
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
       VAULT_PASSWORD: ${{ secrets.VAULT_PASSWORD }}
@@ -40,6 +47,7 @@ jobs:
     uses: ./.github/workflows/deploy-host.yml
     with:
       host: box.vangasse.eu
+      role_tags: ${{ inputs.role_tags }}
     secrets:
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
       VAULT_PASSWORD: ${{ secrets.VAULT_PASSWORD }}

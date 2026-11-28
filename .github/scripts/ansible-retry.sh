@@ -5,6 +5,12 @@ set -euo pipefail
 : "${SSH_PRIVATE_KEY:?SSH_PRIVATE_KEY is required}"
 : "${VAULT_PASSWORD:?VAULT_PASSWORD is required}"
 ANSIBLE_PLAYBOOK="${ANSIBLE_PLAYBOOK:-playbooks/site.yml}"
+ANSIBLE_TAGS="${ANSIBLE_TAGS:-}"
+ANSIBLE_ARGS=()
+
+if [[ -n "$ANSIBLE_TAGS" ]]; then
+	ANSIBLE_ARGS+=(--tags "$ANSIBLE_TAGS")
+fi
 
 # Retry policy
 readonly MAX_ATTEMPTS=5
@@ -78,6 +84,7 @@ for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
 		--inventory inventory/production \
 		--limit "$ANSIBLE_HOST" \
 		--vault-password-file "$VAULT_FILE" \
+		"${ANSIBLE_ARGS[@]}" \
 		2>&1 | tee "$LOG"; then
 
 		echo "✅ Success on attempt $attempt"

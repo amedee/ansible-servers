@@ -7,8 +7,13 @@ on: # yamllint disable-line rule:truthy
       - main
     paths:
       - "inventory/**"
-      - "playbooks/site.yml"
+      - "playbooks/**"
       - "roles/**"
+      - "group_vars/**"
+      - "host_vars/**"
+      - "ansible.cfg"
+      - "requirements.yml"
+      - "requirements.txt"
       - "!**/*.md"
   schedule:
     - cron: "10 3 * * SAT"
@@ -25,6 +30,39 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: 🔍 Detect Ansible changes
+    runs-on: ubuntu-26.04
+
+    outputs:
+      mode: ${{ steps.detect.outputs.mode }}
+      roles: ${{ steps.detect.outputs.roles }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect changed Ansible roles
+        id: detect
+        env:
+          FORCE_FULL: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [[ "${FORCE_FULL}" == "true" ]]; then
+            python3 .github/scripts/ansible_changes.py \
+              --force-full \
+              --output "${GITHUB_OUTPUT}"
+          else
+            python3 .github/scripts/ansible_changes.py \
+              --base "${BASE_SHA}" \
+              --head "${HEAD_SHA}" \
+              --output "${GITHUB_OUTPUT}"
+          fi
+
   super-linter:
     name: 🛠️ Code Quality — Super-Linter
     permissions:
@@ -54,6 +92,10 @@ jobs:
   molecule:
     name: 🧪 Molecule Tests
     uses: ./.github/workflows/molecule.yml
+    needs: changes
+    with:
+      mode: ${{ needs.changes.outputs.mode }}
+      roles: ${{ needs.changes.outputs.roles }}
 
   deploy:
     name: 🚀 Deploy to Production
@@ -63,7 +105,11 @@ jobs:
       - molecule
       - pylint
       - validate-configs
+      - changes
     uses: ./.github/workflows/ansible-run.yml
+    if: needs.changes.outputs.mode != 'none'
+    with:
+      role_tags: ${{ needs.changes.outputs.mode == 'roles' && join(fromJSON(needs.changes.outputs.roles), ',') || '' }}
     secrets:
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
       VAULT_PASSWORD: ${{ secrets.VAULT_PASSWORD }}
