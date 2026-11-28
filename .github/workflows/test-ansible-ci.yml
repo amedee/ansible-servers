@@ -66,6 +66,10 @@ jobs:
               echo "❌ **Tests failed** (exit code ${test_status})."
             fi
             echo
+            echo 'Warnings and “Updating…” messages in the output are expected:'
+            echo 'tests exercise missing Galaxy data, malformed versions, offline requests, and dependency updates.'
+            echo 'The unittest result above is the authoritative pass/fail status.'
+            echo
             echo '<details>'
             echo '<summary>Verbose test output</summary>'
             echo
