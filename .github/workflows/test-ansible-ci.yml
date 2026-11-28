@@ -47,8 +47,7 @@ jobs:
           test_output="$RUNNER_TEMP/ansible-ci-test-results.txt"
 
           set +e
-          python3 -m unittest discover -v -s tests/ci -p 'test_*.py' \
-            > "$test_output" 2>&1
+          python3 .github/scripts/run_ansible_ci_tests.py > "$test_output" 2>&1
           test_status=$?
           set -e
 

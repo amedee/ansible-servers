@@ -176,7 +176,7 @@ jobs:
           totalMp4="${TOTAL_MP4_COUNT:-0}"
           deletedFiles="${DELETED_FILES:-0}"
           # Count orphaned SHAs from the JSON array
-          orphanedCount=$(echo "${ORPHANED_SHAS:-[]}" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))")
+          orphanedCount=$(jq 'length' <<< "${ORPHANED_SHAS:-[]}")
 
           {
             echo "### 🧹 Gource Cleanup Summary"
