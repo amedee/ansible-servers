@@ -43,6 +43,34 @@ jobs:
           persist-credentials: false
 
       - name: Run unit tests
-        run: python3 -m unittest discover -s tests/ci -p 'test_*.py'
+        run: |
+          test_output="$RUNNER_TEMP/ansible-ci-test-results.txt"
+
+          set +e
+          python3 -m unittest discover -v -s tests/ci -p 'test_*.py' \
+            > "$test_output" 2>&1
+          test_status=$?
+          set -e
+
+          cat "$test_output"
+          {
+            echo '## Ansible CI Helper Tests'
+            echo
+            if [[ "$test_status" -eq 0 ]]; then
+              echo '✅ **All tests passed.**'
+            else
+              echo "❌ **Tests failed** (exit code ${test_status})."
+            fi
+            echo
+            echo '<details>'
+            echo '<summary>Verbose test output</summary>'
+            echo
+            echo '```text'
+            sed 's/```/\&#96;\&#96;\&#96;/g' "$test_output"
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$test_status"
         env:
           PYTHONPATH: .github/scripts
