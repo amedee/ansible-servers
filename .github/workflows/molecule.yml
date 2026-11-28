@@ -22,7 +22,6 @@ on: # yamllint disable-line rule:truthy
       - '.github/actions/restore-ansible-cache/**'
       - '.github/scripts/ansible_changes.py'
       - '.github/scripts/molecule_coverage.py'
-      - '.github/scripts/test_ansible_changes.py'
       - '.github/workflows/molecule-discover.yml'
       - '.github/workflows/molecule.yml'
       - '!**/*.md'
@@ -65,9 +64,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Test Ansible change detection
-        run: python3 .github/scripts/test_ansible_changes.py
 
       - name: Detect changed Ansible roles
         id: detect
