@@ -16,11 +16,11 @@ YAML_PARSER.indent(mapping=2, sequence=4, offset=2)
 def _get_role_latest_version(json_data):
     results = json_data.get("results", [])
     if not results:
-        print(...)
+        print("⚠️ No results found for role.")
         return None
     versions = results[0]["summary_fields"].get("versions", [])
     if not versions:
-        print(...)
+        print("⚠️ No versions found for role.")
         return None
     return versions[0]["name"]
 
