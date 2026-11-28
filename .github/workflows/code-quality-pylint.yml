@@ -10,6 +10,7 @@ on: # yamllint disable-line rule:truthy
       - synchronize
     paths:
       - '**/*.py'
+      - '.pylintrc'
       - '.github/workflows/code-quality-pylint.yml'
   workflow_call:
   workflow_dispatch:
