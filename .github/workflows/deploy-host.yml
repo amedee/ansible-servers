@@ -19,6 +19,14 @@ on: # yamllint disable-line rule:truthy
       VAULT_PASSWORD:
         required: true
 
+    outputs:
+      smoke_web:
+        description: Whether the deployed host needs the web smoke test
+        value: ${{ jobs.deploy.outputs.smoke_web }}
+      smoke_mail:
+        description: Whether the deployed host needs the mail smoke test
+        value: ${{ jobs.deploy.outputs.smoke_mail }}
+
 permissions:
   contents: read
 
@@ -30,6 +38,10 @@ jobs:
     name: Deploy ${{ inputs.host }}
     runs-on: ubuntu-26.04
     environment: production
+
+    outputs:
+      smoke_web: ${{ steps.smoke_scope.outputs.smoke_web }}
+      smoke_mail: ${{ steps.smoke_scope.outputs.smoke_mail }}
 
     concurrency:
       group: ${{ format('ansible-run-{0}-{1}', inputs.host, github.ref) }}
@@ -43,6 +55,21 @@ jobs:
 
       - name: Restore Ansible cache
         uses: ./.github/actions/restore-ansible-cache
+
+      - name: Determine relevant smoke tests
+        id: smoke_scope
+        env:
+          ANSIBLE_HOST: ${{ inputs.host }}
+          ANSIBLE_TAGS: ${{ inputs.role_tags }}
+        run: |
+          args=()
+          if [[ -n "${ANSIBLE_TAGS}" ]]; then
+            args+=(--tags "${ANSIBLE_TAGS}")
+          fi
+          python3 .github/scripts/ansible_smoke_scope.py \
+            --host "${ANSIBLE_HOST}" \
+            --output "${GITHUB_OUTPUT}" \
+            "${args[@]}"
 
       - name: Deploy changes
         run: |
