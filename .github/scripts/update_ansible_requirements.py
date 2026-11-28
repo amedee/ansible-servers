@@ -12,9 +12,6 @@ YAML_PARSER.preserve_quotes = True
 YAML_PARSER.explicit_start = True
 YAML_PARSER.indent(mapping=2, sequence=4, offset=2)
 
-with open("requirements.yml", encoding="utf-8") as f:
-    REQUIREMENTS = YAML_PARSER.load(f)
-
 
 def _get_role_latest_version(json_data):
     results = json_data.get("results", [])
@@ -86,24 +83,38 @@ def get_latest_galaxy_version(namespace, name, item_type):
     return _get_collection_latest_version(json_data)
 
 
-for entry in REQUIREMENTS.get("roles", []):
-    if "name" in entry:
-        match = re.match(r"([^\.]+)\.(.+)", entry["name"])
-        if not match:
-            continue
-        ns, nm = match.groups()
-        latest_version = get_latest_galaxy_version(ns, nm, "role")
-        if latest_version and latest_version != entry["version"]:
-            print(f"⬆️ Updating role {entry['name']} from {entry['version']} to {latest_version}")
-            entry["version"] = latest_version
+def update_requirements(requirements_path="requirements.yml"):
+    """Update role and collection versions in a requirements file."""
+    with open(requirements_path, encoding="utf-8") as requirements_file:
+        requirements = YAML_PARSER.load(requirements_file)
 
-for entry in REQUIREMENTS.get("collections", []):
-    if "name" in entry:
-        ns, nm = entry["name"].split(".")
-        latest_version = get_latest_galaxy_version(ns, nm, "collection")
-        if latest_version and latest_version != entry["version"]:
-            print(f"⬆️ Updating collection {entry['name']} from {entry['version']} to {latest_version}")
-            entry["version"] = latest_version
+    for entry in requirements.get("roles", []):
+        if "name" in entry:
+            match = re.match(r"([^\.]+)\.(.+)", entry["name"])
+            if not match:
+                continue
+            namespace, name = match.groups()
+            latest_version = get_latest_galaxy_version(namespace, name, "role")
+            if latest_version and latest_version != entry["version"]:
+                print(f"⬆️ Updating role {entry['name']} from {entry['version']} to {latest_version}")
+                entry["version"] = latest_version
 
-with open("requirements.yml", "w", encoding="utf-8") as f:
-    YAML_PARSER.dump(REQUIREMENTS, f)
+    for entry in requirements.get("collections", []):
+        if "name" in entry:
+            namespace, name = entry["name"].split(".")
+            latest_version = get_latest_galaxy_version(namespace, name, "collection")
+            if latest_version and latest_version != entry["version"]:
+                print(f"⬆️ Updating collection {entry['name']} from {entry['version']} to {latest_version}")
+                entry["version"] = latest_version
+
+    with open(requirements_path, "w", encoding="utf-8") as requirements_file:
+        YAML_PARSER.dump(requirements, requirements_file)
+
+
+def main():
+    """Update the repository's Ansible requirements file."""
+    update_requirements()
+
+
+if __name__ == "__main__":
+    main()

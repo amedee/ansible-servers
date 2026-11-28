@@ -42,6 +42,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: 🐍 Setup Python and Install Dependencies
+        uses: ./.github/actions/setup-python-pip
+        with:
+          requirements-file: requirements.txt
+
       - name: Run unit tests
         run: |
           test_output="$RUNNER_TEMP/ansible-ci-test-results.txt"
