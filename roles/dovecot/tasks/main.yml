@@ -3,9 +3,9 @@
   ansible.builtin.copy:
     src: etc/cron.d/doveadm_expunge
     dest: /etc/cron.d/doveadm_expunge
-    mode: "0644"
     owner: root
     group: root
+    mode: "0644"
 
 - name: Install tools required for image extraction
   ansible.builtin.apt:
@@ -21,14 +21,14 @@
   ansible.builtin.copy:
     src: usr/local/bin/extract_image_attachments.sh
     dest: /usr/local/bin/extract_image_attachments.sh
-    mode: "0755"
     owner: root
     group: root
+    mode: "0755"
 
 - name: Configure cron jobs for image extraction
   ansible.builtin.copy:
     src: etc/cron.d/extract_image_attachments
     dest: /etc/cron.d/extract_image_attachments
-    mode: "0644"
     owner: root
     group: root
+    mode: "0644"
