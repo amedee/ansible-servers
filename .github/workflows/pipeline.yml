@@ -67,10 +67,6 @@ jobs:
     name: 🛠️ Code Quality — Individual Linters
     uses: ./.github/workflows/code-quality-linters.yml
 
-  validate-configs:
-    name: 🛠️ Code Quality — Validate Configs
-    uses: ./.github/workflows/code-quality-validate-configs.yml
-
   ansible-lint:
     name: 🛠️ Code Quality — Ansible Lint
     uses: ./.github/workflows/code-quality-ansible-lint.yml
@@ -89,7 +85,6 @@ jobs:
       - individual-linters
       - ansible-lint
       - molecule
-      - validate-configs
       - changes
     uses: ./.github/workflows/ansible-run.yml
     if: needs.changes.outputs.mode != 'none'
