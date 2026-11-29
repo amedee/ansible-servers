@@ -72,7 +72,6 @@ This repository uses CI to continuously validate configuration quality:
 <!-- molecule-coverage:end -->
 
 [![Deployment Status][deployment-badge]][deployment-status]
-[![Super-Linter][superlinter-badge]][superlinter-status]
 [![CodeFactor][codefactor-badge]][codefactor-status]
 [![pre-commit.ci status][pre-commit-badge]][pre-commit-status]
 
@@ -97,10 +96,6 @@ Timelapse visualisation of how this infrastructure codebase evolved over time.
   https://github.com/amedee/ansible-servers/actions/workflows/pipeline.yml/badge.svg
 [deployment-status]:
   https://github.com/amedee/ansible-servers/actions/workflows/pipeline.yml
-[superlinter-badge]:
-  https://github.com/amedee/ansible-servers/actions/workflows/code-quality-super-linter.yml/badge.svg
-[superlinter-status]:
-  https://github.com/marketplace/actions/code-quality-super-linter
 [codefactor-badge]:
   https://www.codefactor.io/repository/github/amedee/ansible-servers/badge
 [codefactor-status]:

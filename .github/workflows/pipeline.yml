@@ -63,19 +63,9 @@ jobs:
               --output "${GITHUB_OUTPUT}"
           fi
 
-  super-linter:
-    name: 🛠️ Code Quality — Super-Linter
-    permissions:
-      actions: write
-      contents: write
-      issues: write
-      packages: read
-      pull-requests: write
-      statuses: write
-    uses: ./.github/workflows/code-quality-super-linter.yml
-    secrets:
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      ANSIBLE_DEP_UPDATER_TOKEN: ${{ secrets.ANSIBLE_DEP_UPDATER_TOKEN }}
+  individual-linters:
+    name: 🛠️ Code Quality — Individual Linters
+    uses: ./.github/workflows/code-quality-linters.yml
 
   pylint:
     name: 🛠️ Code Quality — Pylint
@@ -100,7 +90,7 @@ jobs:
   deploy:
     name: 🚀 Deploy to Production
     needs:
-      - super-linter
+      - individual-linters
       - ansible-lint
       - molecule
       - pylint

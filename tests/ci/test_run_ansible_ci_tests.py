@@ -8,7 +8,6 @@ import sys
 import tempfile
 import unittest
 
-
 SCRIPT = pathlib.Path(__file__).resolve().parents[2] / ".github/scripts/run_ansible_ci_tests.py"
 
 

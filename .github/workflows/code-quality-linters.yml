@@ -1,0 +1,319 @@
+---
+name: 🛠️ Code Quality — Individual Linters
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format(
+    'code-quality-linters-{0}-{1}',
+    github.workflow,
+    github.event_name == 'pull_request' && github.head_ref || github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python linters
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: ./.github/actions/setup-python-pip
+
+      - name: Install Python linters
+        run: >-
+          python -m pip install --disable-pip-version-check
+          flake8==7.3.0 isort==8.0.1 mypy==1.19.1 ruff==0.15.8
+          types-requests==2.33.0.20261030 urllib3==2.8.0
+
+      - name: Run Flake8
+        run: >-
+          git ls-files -z -- '*.py' |
+          xargs -0 -r flake8 --config=.flake8
+
+      - name: Check import ordering with isort
+        run: >-
+          git ls-files -z -- '*.py' |
+          xargs -0 -r isort --sp .isort.cfg --check-only --diff
+
+      - name: Run mypy
+        run: >-
+          git ls-files -z -- '*.py' |
+          xargs -0 -r mypy --config-file .mypy.ini --install-types --non-interactive
+
+      - name: Run Ruff lint
+        run: >-
+          git ls-files -z -- '*.py' |
+          xargs -0 -r ruff check --config .ruff.toml
+
+      - name: Check Python formatting with Ruff
+        run: >-
+          git ls-files -z -- '*.py' |
+          xargs -0 -r ruff format --check --config .ruff.toml
+
+  javascript-and-markup:
+    name: Biome, jscpd, and Markdown
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24.15.0"
+
+      - name: Install Biome, jscpd, and markdownlint
+        run: >-
+          npm install --global --no-audit --no-fund
+          @biomejs/biome@2.4.10 jscpd@4.0.8 markdownlint-cli@0.48.0
+
+      - name: Check formatting with Biome
+        run: biome format --error-on-warnings --no-errors-on-unmatched .
+
+      - name: Run Biome lint
+        run: biome lint --error-on-warnings --no-errors-on-unmatched .
+
+      - name: Detect duplicate code with jscpd
+        run: jscpd --config .jscpd.json --gitignore .
+
+      - name: Lint Markdown
+        run: >-
+          git ls-files -z -- '*.md' |
+          xargs -0 -r markdownlint -c .markdownlint.yaml
+
+  checkov:
+    name: Checkov security scan
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: ./.github/actions/setup-python-pip
+
+      - name: Install Checkov
+        run: python -m pip install --disable-pip-version-check checkov==3.2.513
+
+      - name: Run Checkov
+        run: checkov --config-file .checkov.yaml --directory .
+
+  zizmor:
+    name: zizmor GitHub Actions security scan
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: ./.github/actions/setup-python-pip
+
+      - name: Install zizmor
+        run: python -m pip install --disable-pip-version-check zizmor==1.23.1
+
+      - name: Run zizmor
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          git ls-files -z -- '.github/**/*.yml' '.github/**/*.yaml' |
+          xargs -0 -r zizmor --config zizmor.yaml
+
+  gitleaks:
+    name: Gitleaks secret scan
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Gitleaks 8.30.1
+        run: |
+          mkdir -p "${RUNNER_TEMP}/bin"
+          curl --fail --location --retry 5 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "${RUNNER_TEMP}/gitleaks.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/gitleaks.tar.gz" -C "${RUNNER_TEMP}/bin" gitleaks
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Scan for secrets with Gitleaks
+        run: >-
+          git ls-files -z |
+          xargs -0 -r -n 1 gitleaks directory --no-banner --redact
+          --config .gitleaks.toml --verbose
+
+  trivy:
+    name: Trivy filesystem scan
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Trivy 0.69.3
+        run: |
+          mkdir -p "${RUNNER_TEMP}/bin"
+          curl --fail --location --retry 5 \
+            https://github.com/aquasecurity/trivy/releases/download/v0.69.3/trivy_0.69.3_Linux-64bit.tar.gz \
+            --output "${RUNNER_TEMP}/trivy.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/trivy.tar.gz" -C "${RUNNER_TEMP}/bin" trivy
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Scan filesystem with Trivy
+        run: trivy filesystem --config trivy.yaml .
+
+  shell:
+    name: ShellCheck and shfmt
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install ShellCheck 0.11.0 and shfmt 3.13.0
+        run: |
+          mkdir -p "${RUNNER_TEMP}/bin"
+          curl --fail --location --retry 5 \
+            https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz \
+            --output "${RUNNER_TEMP}/shellcheck.tar.xz"
+          tar -xJf "${RUNNER_TEMP}/shellcheck.tar.xz" --strip-components=1 \
+            -C "${RUNNER_TEMP}/bin" "shellcheck-v0.11.0/shellcheck"
+          curl --fail --location --retry 5 \
+            https://github.com/mvdan/sh/releases/download/v3.13.0/shfmt_v3.13.0_linux_amd64 \
+            --output "${RUNNER_TEMP}/bin/shfmt"
+          chmod +x "${RUNNER_TEMP}/bin/shfmt"
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Run ShellCheck
+        run: |
+          set -o pipefail
+          git ls-files -z |
+            while IFS= read -r -d '' file; do
+              [[ -f "$file" ]] || continue
+              case "$file" in
+                *.bash|*.bats|*.dash|*.ksh)
+                  printf '%s\0' "$file"
+                  ;;
+                *.sh)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"shell script"*|*"sh script"*|*"ASCII text"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+                *.zsh)
+                  ;;
+                *)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"shell script"*|*"sh script"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+              esac
+            done |
+            xargs -0 -r shellcheck --color --rcfile .shellcheckrc
+
+      - name: Check shell formatting with shfmt
+        run: |
+          set -o pipefail
+          git ls-files -z |
+            while IFS= read -r -d '' file; do
+              [[ -f "$file" ]] || continue
+              case "$file" in
+                *.bash|*.bats|*.dash|*.ksh|*.zsh)
+                  printf '%s\0' "$file"
+                  ;;
+                *.sh)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"shell script"*|*"sh script"*|*"ASCII text"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+                *)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"zsh script"*|*"shell script"*|*"sh script"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+              esac
+            done |
+            xargs -0 -r shfmt --diff --apply-ignore
+
+  repository-files:
+    name: YAML, spelling, and conflict markers
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: ./.github/actions/setup-python-pip
+
+      - name: Install codespell, yamllint, and pre-commit
+        run: >-
+          python -m pip install --disable-pip-version-check
+          codespell==2.4.2 yamllint==1.38.0 pre-commit==4.5.1
+
+      - name: Check Git merge conflict markers
+        run: pre-commit run check-merge-conflict --all-files
+
+      - name: Run codespell
+        run: |
+          set -o pipefail
+          git ls-files -z |
+            while IFS= read -r -d '' file; do
+              printf '%s\0' "${GITHUB_WORKSPACE}/${file}"
+            done |
+            xargs -0 -r codespell --config .codespellrc
+
+      - name: Lint YAML
+        run: >-
+          git ls-files -z -- '*.yml' '*.yaml' |
+          xargs -0 -r yamllint -c .yamllint.yml -f parsable

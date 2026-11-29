@@ -11,10 +11,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from ruamel.yaml import YAML
-
 import update_ansible_requirements
-
+from ruamel.yaml import YAML
 
 SCRIPTS_DIRECTORY = pathlib.Path(__file__).resolve().parents[2] / ".github/scripts"
 
