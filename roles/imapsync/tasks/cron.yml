@@ -3,6 +3,6 @@
   ansible.builtin.template:
     src: etc/cron.d/imapsync.j2
     dest: /etc/cron.d/imapsync
-    mode: "0644"
     owner: root
     group: root
+    mode: "0644"

@@ -79,7 +79,7 @@
     dest: /etc/postfix/main.cf
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
   notify: Reload Postfix
 
 - name: Configure Postfix master.cf
@@ -88,7 +88,7 @@
     dest: /etc/postfix/master.cf
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
   notify: Reload Postfix
 
 - name: Configure logrotate for postfix logs

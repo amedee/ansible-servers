@@ -5,7 +5,7 @@
     state: 'directory'
     owner: root
     group: root
-    mode: '0755'
+    mode: "0755"
 
 - name: Configure journald
   ansible.builtin.copy:
@@ -13,5 +13,5 @@
     dest: /etc/systemd/journald.conf.d/ansible.conf
     owner: root
     group: root
-    mode: '0644'
+    mode: "0644"
   notify: Restart systemd-journald

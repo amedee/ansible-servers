@@ -24,7 +24,7 @@
     create: true
     owner: root
     group: root
-    mode: '0600'
+    mode: "0600"
 
 - name: Configure Git identity
   community.general.ini_file:
@@ -32,7 +32,7 @@
     section: user
     option: '{{ item.option }}'
     value: '{{ item.value }}'
-    mode: '0644'
+    mode: "0644"
   loop:
     - option: name
       value: The /etc Keeper
