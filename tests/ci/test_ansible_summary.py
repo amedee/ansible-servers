@@ -3,6 +3,7 @@
 import contextlib
 import io
 import pathlib
+import shutil
 import sys
 import tempfile
 import unittest
@@ -15,9 +16,8 @@ class AnsibleSummaryTest(unittest.TestCase):
     """Verify CLI validation and Ansible recap rendering."""
 
     def setUp(self) -> None:
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temporary_directory.cleanup)
-        self.directory = pathlib.Path(self.temporary_directory.name)
+        self.directory = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.directory)
 
     def run_main(self, *arguments: str) -> tuple[int, str]:
         """Run the summary CLI and capture its output."""

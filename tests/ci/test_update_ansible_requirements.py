@@ -20,46 +20,43 @@ SCRIPTS_DIRECTORY = pathlib.Path(__file__).resolve().parents[2] / ".github/scrip
 class UpdateAnsibleRequirementsTest(unittest.TestCase):
     """Verify version selection, request handling, and file updates."""
 
+    def get_version(self, item_type: str, response_data: dict[str, object]) -> str | None:
+        """Return a version from a mocked Galaxy API response."""
+        response = Mock()
+        response.json.return_value = response_data
+        with patch.object(requests, "get", return_value=response):
+            return update_ansible_requirements.get_latest_galaxy_version("acme", "worker", item_type)
+
     def test_role_latest_version_uses_first_result_version(self) -> None:
         """Return the first version listed for a Galaxy role."""
         self.assertEqual(
             "2.0.0",
-            update_ansible_requirements._get_role_latest_version(
-                {"results": [{"summary_fields": {"versions": [{"name": "2.0.0"}]}}]}
-            ),
+            self.get_version("role", {"results": [{"summary_fields": {"versions": [{"name": "2.0.0"}]}}]}),
         )
 
     def test_missing_role_versions_return_none(self) -> None:
         """Return no version when Galaxy has no role results or versions."""
-        self.assertIsNone(update_ansible_requirements._get_role_latest_version({}))
-        self.assertIsNone(
-            update_ansible_requirements._get_role_latest_version({"results": [{"summary_fields": {"versions": []}}]})
-        )
+        self.assertIsNone(self.get_version("role", {}))
+        self.assertIsNone(self.get_version("role", {"results": [{"summary_fields": {"versions": []}}]}))
 
     def test_collection_version_prefers_highest_or_sorts_available_versions(self) -> None:
         """Use Galaxy's highest-version field, otherwise semantic ordering."""
         self.assertEqual(
             "3.0.0",
-            update_ansible_requirements._get_collection_latest_version(
-                {
-                    "highest_version": {"version": "3.0.0"},
-                    "data": [{"version": "1.0.0"}],
-                }
+            self.get_version(
+                "collection",
+                {"highest_version": {"version": "3.0.0"}, "data": [{"version": "1.0.0"}]},
             ),
         )
         self.assertEqual(
             "1.10.0",
-            update_ansible_requirements._get_collection_latest_version(
-                {"data": [{"version": "1.9.0"}, {"version": "1.10.0"}]}
-            ),
+            self.get_version("collection", {"data": [{"version": "1.9.0"}, {"version": "1.10.0"}]}),
         )
 
     def test_collection_without_versions_returns_none(self) -> None:
         """Handle empty version data and malformed version strings."""
-        self.assertIsNone(update_ansible_requirements._get_collection_latest_version({}))
-        self.assertIsNone(
-            update_ansible_requirements._get_collection_latest_version({"data": [{"version": "not-a-version"}]})
-        )
+        self.assertIsNone(self.get_version("collection", {}))
+        self.assertIsNone(self.get_version("collection", {"data": [{"version": "not-a-version"}]}))
 
     def test_galaxy_request_uses_endpoint_and_handles_http_errors(self) -> None:
         """Request a role version and safely return none for network failures."""
@@ -95,34 +92,33 @@ class UpdateAnsibleRequirementsTest(unittest.TestCase):
 
     def test_updates_roles_and_collections_without_network(self) -> None:
         """Update valid dependency entries while ignoring malformed role names."""
-        temporary_directory = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary_directory.cleanup)
-        requirements_path = pathlib.Path(temporary_directory.name) / "requirements.yml"
-        requirements_path.write_text(
-            "---\n"
-            "roles:\n"
-            "  - name: acme.worker\n"
-            '    version: "1.0.0"\n'
-            "  - name: malformed\n"
-            '    version: "1.0.0"\n'
-            "collections:\n"
-            "  - name: community.general\n"
-            '    version: "1.0.0"\n',
-            encoding="utf-8",
-        )
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            requirements_path = pathlib.Path(temporary_directory) / "requirements.yml"
+            requirements_path.write_text(
+                "---\n"
+                "roles:\n"
+                "  - name: acme.worker\n"
+                '    version: "1.0.0"\n'
+                "  - name: malformed\n"
+                '    version: "1.0.0"\n'
+                "collections:\n"
+                "  - name: community.general\n"
+                '    version: "1.0.0"\n',
+                encoding="utf-8",
+            )
 
-        with patch.object(
-            update_ansible_requirements,
-            "get_latest_galaxy_version",
-            side_effect=["2.0.0", "3.0.0"],
-        ) as get_latest:
-            update_ansible_requirements.update_requirements(str(requirements_path))
+            with patch.object(
+                update_ansible_requirements,
+                "get_latest_galaxy_version",
+                side_effect=["2.0.0", "3.0.0"],
+            ) as get_latest:
+                update_ansible_requirements.update_requirements(str(requirements_path))
 
-        data = YAML(typ="safe").load(requirements_path.read_text(encoding="utf-8"))
-        self.assertEqual("2.0.0", data["roles"][0]["version"])
-        self.assertEqual("1.0.0", data["roles"][1]["version"])
-        self.assertEqual("3.0.0", data["collections"][0]["version"])
-        self.assertEqual(2, get_latest.call_count)
+            data = YAML(typ="safe").load(requirements_path.read_text(encoding="utf-8"))
+            self.assertEqual("2.0.0", data["roles"][0]["version"])
+            self.assertEqual("1.0.0", data["roles"][1]["version"])
+            self.assertEqual("3.0.0", data["collections"][0]["version"])
+            self.assertEqual(2, get_latest.call_count)
 
     def test_import_does_not_read_requirements_or_make_requests(self) -> None:
         """Keep importing the helper safe outside the repository directory."""

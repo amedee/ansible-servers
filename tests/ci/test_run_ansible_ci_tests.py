@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,9 +16,8 @@ class RunAnsibleCiTestsTest(unittest.TestCase):
     """Verify test discovery output and process status in isolation."""
 
     def setUp(self) -> None:
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temporary_directory.cleanup)
-        self.directory = pathlib.Path(self.temporary_directory.name)
+        self.directory = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.directory)
         test_directory = self.directory / "tests" / "ci"
         test_directory.mkdir(parents=True)
         self.test_file = test_directory / "test_sample.py"

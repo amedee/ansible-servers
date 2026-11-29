@@ -6,6 +6,7 @@ import contextlib
 import json
 import os
 import pathlib
+import shutil
 import tempfile
 import unittest
 from argparse import Namespace
@@ -18,9 +19,8 @@ class MoleculeCoverageTest(unittest.TestCase):
     """Verify discovery, coverage rendering, and generated artifacts."""
 
     def setUp(self) -> None:
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temporary_directory.cleanup)
-        self.directory = pathlib.Path(self.temporary_directory.name)
+        self.directory = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.directory)
 
     def make_role(self, role: str, description: str = "Example role") -> None:
         """Create role metadata and an optional default scenario."""
