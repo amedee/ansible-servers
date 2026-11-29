@@ -2,6 +2,7 @@
 """Run Ansible CI helper tests with readable descriptions."""
 
 import unittest
+from typing import Any
 
 
 class HumanReadableTestResult(unittest.TextTestResult):
@@ -12,10 +13,17 @@ class HumanReadableTestResult(unittest.TextTestResult):
         return test.shortDescription() or test.id()
 
 
+def human_readable_test_result(
+    stream: Any, descriptions: bool, verbosity: int, *, durations: int | None = None
+) -> HumanReadableTestResult:
+    """Create a human-readable test result for TextTestRunner."""
+    return HumanReadableTestResult(stream, descriptions, verbosity, durations=durations)
+
+
 def main() -> int:
     """Discover and run all Ansible CI helper tests."""
     suite = unittest.defaultTestLoader.discover("tests/ci", pattern="test_*.py")
-    result = unittest.TextTestRunner(verbosity=2, resultclass=HumanReadableTestResult).run(suite)
+    result = unittest.TextTestRunner(verbosity=2, resultclass=human_readable_test_result).run(suite)
 
     return 0 if result.wasSuccessful() else 1
 
