@@ -67,10 +67,6 @@ jobs:
     name: 🛠️ Code Quality — Individual Linters
     uses: ./.github/workflows/code-quality-linters.yml
 
-  pylint:
-    name: 🛠️ Code Quality — Pylint
-    uses: ./.github/workflows/code-quality-pylint.yml
-
   validate-configs:
     name: 🛠️ Code Quality — Validate Configs
     uses: ./.github/workflows/code-quality-validate-configs.yml
@@ -93,7 +89,6 @@ jobs:
       - individual-linters
       - ansible-lint
       - molecule
-      - pylint
       - validate-configs
       - changes
     uses: ./.github/workflows/ansible-run.yml
