@@ -1,0 +1,62 @@
+---
+name: 🛠️ Code Quality — jscpd
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.py"
+      - "**/*.sh"
+      - "**/*.bash"
+      - "**/*.bats"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.j2"
+      - "**/*.conf"
+      - "**/*.html"
+      - "**/*.php"
+      - "**/*.json"
+      - "**/*.pcre"
+      - "**/*.txt"
+      - "**/*.ini"
+      - "**/*.cfg"
+      - "**/*.toml"
+      - "**/*.pref"
+      - "**/Dockerfile"
+      - "!**/molecule/**"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('jscpd-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  jscpd:
+    name: jscpd
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24.15.0"
+
+      - name: Install jscpd
+        run: npm install --global --no-audit --no-fund jscpd@4.0.8
+
+      - name: Detect duplicate code with jscpd
+        run: jscpd --config .jscpd.json --gitignore .

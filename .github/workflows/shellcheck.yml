@@ -1,0 +1,83 @@
+---
+name: 🛠️ Code Quality — ShellCheck
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.sh"
+      - "**/*.bash"
+      - "**/*.bats"
+      - "**/*.dash"
+      - "**/*.ksh"
+      - "**/*.sh.j2"
+      - "roles/magic/templates/usr/local/bin/*.j2"
+      - "roles/mailinabox/molecule/default/files/root/mailinabox/tools/dns_update"
+      - "roles/munin_node/files/usr/share/munin/plugins/backup_size"
+      - ".shellcheckrc"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('shellcheck-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install ShellCheck 0.11.0
+        run: |
+          mkdir -p "${RUNNER_TEMP}/bin"
+          curl --fail --location --retry 5 \
+            https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz \
+            --output "${RUNNER_TEMP}/shellcheck.tar.xz"
+          tar -xJf "${RUNNER_TEMP}/shellcheck.tar.xz" --strip-components=1 \
+            -C "${RUNNER_TEMP}/bin" "shellcheck-v0.11.0/shellcheck"
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Run ShellCheck
+        run: |
+          set -o pipefail
+          git ls-files -z |
+            while IFS= read -r -d '' file; do
+              [[ -f "$file" ]] || continue
+              case "$file" in
+                *.bash|*.bats|*.dash|*.ksh)
+                  printf '%s\0' "$file"
+                  ;;
+                *.sh)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"shell script"*|*"sh script"*|*"ASCII text"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+                *.zsh)
+                  ;;
+                *)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"shell script"*|*"sh script"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+              esac
+            done |
+            xargs -0 -r shellcheck --color --rcfile .shellcheckrc

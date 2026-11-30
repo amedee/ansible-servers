@@ -1,0 +1,51 @@
+---
+name: 🛠️ Code Quality — ansible-lint
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "roles/**/*.yml"
+      - "roles/**/*.yaml"
+      - "playbooks/**/*.yml"
+      - "playbooks/**/*.yaml"
+      - "inventory/**/*.yml"
+      - "inventory/**/*.yaml"
+      - "ansible.cfg"
+      - ".ansible-lint.yml"
+      - "requirements.yml"
+      - ".github/actions/restore-ansible-cache/action.yml"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('ansible-lint-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-lint:
+    name: ansible-lint
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore Ansible cache
+        uses: ./.github/actions/restore-ansible-cache
+
+      - name: Run ansible-lint
+        env:
+          ANSIBLE_CONFIG: ansible.cfg
+        uses: ansible/ansible-lint@665d9e07a1943254d2910faffc106adaf7ea7294 # v26.8.0
+        with:
+          requirements_file: ""

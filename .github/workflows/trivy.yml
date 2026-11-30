@@ -1,0 +1,63 @@
+---
+name: 🛠️ Code Quality — Trivy
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.py"
+      - "**/*.sh"
+      - "**/*.bash"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.json"
+      - "**/*.j2"
+      - "**/*.conf"
+      - "**/*.txt"
+      - "**/*.toml"
+      - "**/*.cfg"
+      - "**/*.ini"
+      - "**/*.php"
+      - "**/*.html"
+      - "**/*.pcre"
+      - "**/*.pref"
+      - "**/Dockerfile"
+      - ".github/workflows/**"
+      - ".github/actions/**"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('trivy-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Trivy 0.69.3
+        run: |
+          mkdir -p "${RUNNER_TEMP}/bin"
+          curl --fail --location --retry 5 \
+            https://github.com/aquasecurity/trivy/releases/download/v0.69.3/trivy_0.69.3_Linux-64bit.tar.gz \
+            --output "${RUNNER_TEMP}/trivy.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/trivy.tar.gz" -C "${RUNNER_TEMP}/bin" trivy
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Scan filesystem with Trivy
+        run: trivy filesystem --config trivy.yaml .

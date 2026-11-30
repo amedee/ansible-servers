@@ -1,0 +1,55 @@
+---
+name: 🛠️ Code Quality — pre-commit
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.py"
+      - "**/*.sh"
+      - "**/*.bash"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.json"
+      - "**/*.j2"
+      - "**/*.conf"
+      - "**/*.txt"
+      - "**/*.toml"
+      - "**/*.cfg"
+      - "**/*.ini"
+      - "**/*.php"
+      - "**/*.html"
+      - "**/Dockerfile"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('pre-commit-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    name: pre-commit merge conflict check
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: ./.github/actions/setup-python-pip
+
+      - name: Install pre-commit
+        run: python -m pip install --disable-pip-version-check pre-commit==4.5.1
+
+      - name: Check Git merge conflict markers
+        run: pre-commit run check-merge-conflict --all-files
