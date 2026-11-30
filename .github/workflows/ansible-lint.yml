@@ -12,13 +12,17 @@ on: # yamllint disable-line rule:truthy
       - "roles/**/*.yml"
       - "roles/**/*.yaml"
       - "playbooks/**/*.yml"
-      - "playbooks/**/*.yaml"
       - "inventory/**/*.yml"
-      - "inventory/**/*.yaml"
       - "ansible.cfg"
       - ".ansible-lint.yml"
       - "requirements.yml"
       - ".github/actions/restore-ansible-cache/action.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "playbooks/**/*.yml"
+      - "!playbooks/site.yml"
   workflow_call:
   workflow_dispatch:
 

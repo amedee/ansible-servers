@@ -9,22 +9,24 @@ on: # yamllint disable-line rule:truthy
       - reopened
       - synchronize
     paths:
-      - ".github/workflows/**"
-      - ".github/actions/**"
-      - ".devcontainer/Dockerfile"
-      - ".devcontainer/devcontainer.json"
-      - ".devcontainer/apt-packages.txt"
+      - ".github/**"
+      - ".devcontainer/**"
       - "roles/**/*.yml"
       - "roles/**/*.yaml"
       - "playbooks/**/*.yml"
-      - "playbooks/**/*.yaml"
       - "inventory/**/*.yml"
-      - "inventory/**/*.yaml"
       - "*.yml"
       - "*.yaml"
       - "**/Dockerfile"
       - "**/requirements*.txt"
       - ".checkov.yaml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/**"
+      - "playbooks/**/*.yml"
+      - "!playbooks/site.yml"
   workflow_call:
   workflow_dispatch:
 

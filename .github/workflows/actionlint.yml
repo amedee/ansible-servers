@@ -15,6 +15,11 @@ on: # yamllint disable-line rule:truthy
       - ".pre-commit-config.yaml"
       - "actionlint.yaml"
       - "requirements.txt"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/**/*.yml"
   workflow_call:
   workflow_dispatch:
 

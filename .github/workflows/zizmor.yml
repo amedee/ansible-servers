@@ -9,12 +9,16 @@ on: # yamllint disable-line rule:truthy
       - reopened
       - synchronize
     paths:
-      - ".github/workflows/**"
-      - ".github/actions/**"
-      - ".github/dependabot.yml"
+      - ".github/**"
       - "zizmor.yaml"
       - "requirements.txt"
-      - ".github/actions/setup-python-pip/action.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/**"
+      - "playbooks/**/*.yml"
+      - "!playbooks/site.yml"
   workflow_call:
   workflow_dispatch:
 

@@ -28,6 +28,13 @@ on: # yamllint disable-line rule:truthy
       - "**/Dockerfile"
       - ".github/workflows/**"
       - ".github/actions/**"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/**/*.yml"
+      - "playbooks/**/*.yml"
+      - "!playbooks/site.yml"
   workflow_call:
   workflow_dispatch:
 
