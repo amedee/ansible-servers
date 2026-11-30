@@ -8,8 +8,47 @@
   # Potential tasks: APT cache, journal logs, temporary files, application
   # caches, container images, and old backups. Restart services only when needed.
   tasks:
+    - name: Get root filesystem space before cleanup
+      ansible.builtin.command: df -h --output=size,used /
+      register: disk_space_before
+      changed_when: false
+
+    - name: Display root filesystem space before cleanup
+      ansible.builtin.debug:
+        msg: "{{ disk_space_before.stdout }}"
+
     - name: Report that cleanup is not implemented yet
       ansible.builtin.debug:
         msg: >-
           No cleanup was performed. Add reviewed, idempotent cleanup tasks to
           playbooks/maintenance-cleanup.yml before enabling cleanup operations.
+
+    - name: Get root filesystem space after cleanup
+      ansible.builtin.command: df -h --output=size,used /
+      register: disk_space_after
+      changed_when: false
+
+    - name: Display root filesystem space after cleanup
+      ansible.builtin.debug:
+        msg: "{{ disk_space_after.stdout }}"
+
+    - name: Add disk space measurements to the job summary
+      ansible.builtin.blockinfile:
+        path: "{{ lookup('env', 'GITHUB_STEP_SUMMARY') }}"
+        marker: "<!-- maintenance-disk-space-{mark}:{{ inventory_hostname }} -->"
+        create: true
+        mode: "0644"
+        block: |
+          ### Root filesystem space: {{ inventory_hostname }}
+
+          | Measurement | Total | Used |
+          |---|---:|---:|
+          | Before cleanup | {{ before_space[0] }} | {{ before_space[1] }} |
+          | After cleanup | {{ after_space[0] }} | {{ after_space[1] }} |
+      delegate_to: localhost
+      become: false
+      vars:
+        before_space: "{{ disk_space_before.stdout_lines[1].split() }}"
+        after_space: "{{ disk_space_after.stdout_lines[1].split() }}"
+      when: lookup('env', 'GITHUB_STEP_SUMMARY') | length > 0
+      changed_when: false
