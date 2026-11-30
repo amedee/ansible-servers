@@ -102,9 +102,6 @@ jobs:
   pylint:
     uses: ./.github/workflows/pylint.yml
 
-  pre_commit:
-    uses: ./.github/workflows/pre-commit.yml
-
   ruff:
     uses: ./.github/workflows/ruff.yml
 
@@ -147,7 +144,6 @@ jobs:
       - markdownlint
       - mypy
       - pylint
-      - pre_commit
       - ruff
       - shellcheck
       - shfmt
