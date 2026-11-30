@@ -63,13 +63,9 @@ jobs:
               --output "${GITHUB_OUTPUT}"
           fi
 
-  individual-linters:
-    name: 🛠️ Code Quality — Individual Linters
-    uses: ./.github/workflows/code-quality-linters.yml
-
-  ansible-lint:
-    name: 🛠️ Code Quality — Ansible Lint
-    uses: ./.github/workflows/code-quality-ansible-lint.yml
+  linters:
+    name: 🛠️ Code Quality — Linters
+    uses: ./.github/workflows/linters.yml
 
   molecule:
     name: 🧪 Molecule Tests
@@ -82,8 +78,7 @@ jobs:
   deploy:
     name: 🚀 Deploy to Production
     needs:
-      - individual-linters
-      - ansible-lint
+      - linters
       - molecule
       - changes
     uses: ./.github/workflows/ansible-run.yml
