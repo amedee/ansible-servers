@@ -10,7 +10,7 @@ on: # yamllint disable-line rule:truthy
       - synchronize
     paths:
       - 'roles/**'
-      - 'playbooks/**'
+      - 'playbooks/site.yml'
       - 'inventory/**'
       - 'group_vars/**'
       - 'host_vars/**'
