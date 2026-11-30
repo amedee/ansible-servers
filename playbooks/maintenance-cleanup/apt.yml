@@ -1,0 +1,27 @@
+---
+- name: Find cached APT package files
+  ansible.builtin.find:
+    paths: /var/cache/apt/archives
+    patterns: "*"
+    excludes: lock
+    file_type: file
+    recurse: true
+  register: apt_cached_files
+  changed_when: false
+
+# apt clean clears downloaded archives, including ones no longer downloadable.
+- name: Remove cached APT package archives
+  ansible.builtin.apt:
+    clean: true
+  when: apt_cached_files.matched > 0
+
+- name: Remove APT packages that are no longer required
+  ansible.builtin.apt:
+    autoremove: true
+  register: apt_autoremove
+
+- name: Report APT cleanup changes
+  ansible.builtin.debug:
+    msg:
+      - "Cached APT package files removed: {{ apt_cached_files.matched > 0 }}"
+      - "Unused APT packages removed: {{ apt_autoremove.changed }}"
