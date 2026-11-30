@@ -1,0 +1,16 @@
+---
+- name: Reboot servers and verify connectivity
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Reboot server and wait for it to return
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+
+    - name: Verify server connectivity after reboot
+      ansible.builtin.wait_for_connection:
+        delay: 5
+        sleep: 10
+        timeout: 300

@@ -44,8 +44,8 @@ jobs:
       smoke_mail: ${{ steps.smoke_scope.outputs.smoke_mail }}
 
     concurrency:
-      group: ${{ format('ansible-run-{0}-{1}', inputs.host, github.ref) }}
-      cancel-in-progress: true
+      group: ${{ format('production-host-{0}', inputs.host) }}
+      cancel-in-progress: false
 
     steps:
       - name: Checkout code

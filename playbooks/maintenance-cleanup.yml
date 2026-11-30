@@ -1,0 +1,15 @@
+---
+- name: Placeholder for server cleanup tasks
+  hosts: all
+  become: true
+  gather_facts: false
+
+  # TODO: Add safe, idempotent cleanup tasks as they are defined.
+  # Potential tasks: APT cache, journal logs, temporary files, application
+  # caches, container images, and old backups. Restart services only when needed.
+  tasks:
+    - name: Report that cleanup is not implemented yet
+      ansible.builtin.debug:
+        msg: >-
+          No cleanup was performed. Add reviewed, idempotent cleanup tasks to
+          playbooks/maintenance-cleanup.yml before enabling cleanup operations.

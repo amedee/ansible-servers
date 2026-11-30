@@ -28,7 +28,7 @@ jobs:
     environment: production
 
     concurrency:
-      group: ${{ format('update-host-{0}', inputs.host) }}
+      group: ${{ format('production-host-{0}', inputs.host) }}
       cancel-in-progress: false
 
     steps:
