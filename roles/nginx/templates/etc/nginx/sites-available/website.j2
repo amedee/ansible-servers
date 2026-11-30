@@ -16,6 +16,11 @@ server {
         set $skip_cache 1;
     }
 
+    # Never cache WordPress feed requests
+    if ($uri ~* /feed(/|$)) {
+        set $skip_cache 1;
+    }
+
     # Never cache logged-in users
     if ($http_cookie ~* "wordpress_logged_in") {
         set $skip_cache 1;
@@ -42,7 +47,7 @@ server {
         fastcgi_cache_key "$scheme$request_method$host$request_uri";
 
         fastcgi_cache_valid 200 10m;
-        fastcgi_cache_valid 301 302 10m;
+        fastcgi_cache_valid 301 302 0;
 
         fastcgi_cache_methods GET HEAD;
 
