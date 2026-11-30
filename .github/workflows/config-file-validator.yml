@@ -1,0 +1,63 @@
+---
+name: 🛠️ Code Quality — config-file-validator
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.json"
+      - "**/*.toml"
+      - "**/*.cfg"
+      - "**/*.ini"
+      - "**/*.conf"
+      - "**/*.pcre"
+      - "**/*.pref"
+      - "**/*.txt"
+      - "**/Dockerfile"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('config-file-validator-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  config-file-validator:
+    name: config-file-validator
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install config-file-validator 1.7.1
+        env:
+          VALIDATOR_VERSION: 1.7.1
+          VALIDATOR_SHA256: 37f4e3290efac61ffd51543b8923ad2913246072309eabf0c52d0b2f9e630405 # pragma: allowlist secret
+        run: |
+          mkdir -p "${RUNNER_TEMP}/config-file-validator"
+          release_url="https://github.com/Boeing/config-file-validator/releases/download"
+          archive_name="validator-v${VALIDATOR_VERSION}-linux-amd64.tar.gz"
+          curl --fail --location --retry 5 \
+            "${release_url}/v${VALIDATOR_VERSION}/${archive_name}" \
+            --output "${RUNNER_TEMP}/validator.tar.gz"
+          printf '%s  %s\n' \
+            "${VALIDATOR_SHA256}" "${RUNNER_TEMP}/validator.tar.gz" | sha256sum --check --strict
+          tar -xzf "${RUNNER_TEMP}/validator.tar.gz" \
+            --directory "${RUNNER_TEMP}/config-file-validator" validator
+          chmod 0755 "${RUNNER_TEMP}/config-file-validator/validator"
+          echo "${RUNNER_TEMP}/config-file-validator" >> "${GITHUB_PATH}"
+
+      - name: Validate configuration files
+        run: validator .

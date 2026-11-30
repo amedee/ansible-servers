@@ -63,9 +63,65 @@ jobs:
               --output "${GITHUB_OUTPUT}"
           fi
 
-  linters:
-    name: 🛠️ Code Quality — Linters
-    uses: ./.github/workflows/linters.yml
+  actionlint:
+    uses: ./.github/workflows/actionlint.yml
+
+  ansible_lint:
+    uses: ./.github/workflows/ansible-lint.yml
+
+  biome:
+    uses: ./.github/workflows/biome.yml
+
+  checkov:
+    uses: ./.github/workflows/checkov.yml
+
+  codespell:
+    uses: ./.github/workflows/codespell.yml
+
+  config_file_validator:
+    uses: ./.github/workflows/config-file-validator.yml
+
+  flake8:
+    uses: ./.github/workflows/flake8.yml
+
+  gitleaks:
+    uses: ./.github/workflows/gitleaks.yml
+
+  isort:
+    uses: ./.github/workflows/isort.yml
+
+  jscpd:
+    uses: ./.github/workflows/jscpd.yml
+
+  markdownlint:
+    uses: ./.github/workflows/markdownlint.yml
+
+  mypy:
+    uses: ./.github/workflows/mypy.yml
+
+  pylint:
+    uses: ./.github/workflows/pylint.yml
+
+  pre_commit:
+    uses: ./.github/workflows/pre-commit.yml
+
+  ruff:
+    uses: ./.github/workflows/ruff.yml
+
+  shellcheck:
+    uses: ./.github/workflows/shellcheck.yml
+
+  shfmt:
+    uses: ./.github/workflows/shfmt.yml
+
+  trivy:
+    uses: ./.github/workflows/trivy.yml
+
+  yamllint:
+    uses: ./.github/workflows/yamllint.yml
+
+  zizmor:
+    uses: ./.github/workflows/zizmor.yml
 
   molecule:
     name: 🧪 Molecule Tests
@@ -78,7 +134,26 @@ jobs:
   deploy:
     name: 🚀 Deploy to Production
     needs:
-      - linters
+      - actionlint
+      - ansible_lint
+      - biome
+      - checkov
+      - codespell
+      - config_file_validator
+      - flake8
+      - gitleaks
+      - isort
+      - jscpd
+      - markdownlint
+      - mypy
+      - pylint
+      - pre_commit
+      - ruff
+      - shellcheck
+      - shfmt
+      - trivy
+      - yamllint
+      - zizmor
       - molecule
       - changes
     uses: ./.github/workflows/ansible-run.yml

@@ -1,0 +1,56 @@
+---
+name: 🛠️ Code Quality — Biome
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.json"
+      - "**/*.jsonc"
+      - "**/*.json5"
+      - "**/*.js"
+      - "**/*.jsx"
+      - "**/*.mjs"
+      - "**/*.cjs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.css"
+      - "**/*.html"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('biome-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  biome:
+    name: Biome
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24.15.0"
+
+      - name: Install Biome
+        run: npm install --global --no-audit --no-fund @biomejs/biome@2.4.10
+
+      - name: Check formatting with Biome
+        run: biome format --error-on-warnings --no-errors-on-unmatched .
+
+      - name: Run Biome lint
+        run: biome lint --error-on-warnings --no-errors-on-unmatched .

@@ -1,0 +1,80 @@
+---
+name: 🛠️ Code Quality — shfmt
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.sh"
+      - "**/*.bash"
+      - "**/*.bats"
+      - "**/*.dash"
+      - "**/*.ksh"
+      - "**/*.zsh"
+      - "**/*.sh.j2"
+      - "roles/magic/templates/usr/local/bin/*.j2"
+      - "roles/mailinabox/molecule/default/files/root/mailinabox/tools/dns_update"
+      - "roles/munin_node/files/usr/share/munin/plugins/backup_size"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('shfmt-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  shfmt:
+    name: shfmt
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install shfmt 3.13.0
+        run: |
+          mkdir -p "${RUNNER_TEMP}/bin"
+          curl --fail --location --retry 5 \
+            https://github.com/mvdan/sh/releases/download/v3.13.0/shfmt_v3.13.0_linux_amd64 \
+            --output "${RUNNER_TEMP}/bin/shfmt"
+          chmod +x "${RUNNER_TEMP}/bin/shfmt"
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+
+      - name: Check shell formatting with shfmt
+        run: |
+          set -o pipefail
+          git ls-files -z |
+            while IFS= read -r -d '' file; do
+              [[ -f "$file" ]] || continue
+              case "$file" in
+                *.bash|*.bats|*.dash|*.ksh|*.zsh)
+                  printf '%s\0' "$file"
+                  ;;
+                *.sh)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"shell script"*|*"sh script"*|*"ASCII text"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+                *)
+                  file_type="$(file --brief "$file")"
+                  case "$file_type" in
+                    *"zsh script"*|*"shell script"*|*"sh script"*)
+                      printf '%s\0' "$file"
+                      ;;
+                  esac
+                  ;;
+              esac
+            done |
+            xargs -0 -r shfmt --diff --apply-ignore
