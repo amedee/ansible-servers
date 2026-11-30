@@ -9,13 +9,16 @@
   # Keep categories safe and idempotent so they can be run independently.
   tasks:
     - name: Get root filesystem space before cleanup
-      ansible.builtin.command: df -h --output=size,used /
+      ansible.builtin.command: df --block-size=1 --output=size,used /
       register: disk_space_before
       changed_when: false
 
     - name: Display root filesystem space before cleanup
       ansible.builtin.debug:
-        msg: "{{ disk_space_before.stdout }}"
+        msg: "Total: {{ total_mib }} MiB, used: {{ used_mib }} MiB"
+      vars:
+        total_mib: "{{ '{:,.0f}'.format((disk_space_before.stdout_lines[1].split()[0] | int) / 1048576) }}"
+        used_mib: "{{ '{:,.0f}'.format((disk_space_before.stdout_lines[1].split()[1] | int) / 1048576) }}"
 
     - name: Clean APT package archives and unused packages
       ansible.builtin.import_tasks: maintenance-cleanup/apt.yml
@@ -25,13 +28,16 @@
     # - ansible.builtin.import_tasks: maintenance-cleanup/tempfiles.yml
 
     - name: Get root filesystem space after cleanup
-      ansible.builtin.command: df -h --output=size,used /
+      ansible.builtin.command: df --block-size=1 --output=size,used /
       register: disk_space_after
       changed_when: false
 
     - name: Display root filesystem space after cleanup
       ansible.builtin.debug:
-        msg: "{{ disk_space_after.stdout }}"
+        msg: "Total: {{ total_mib }} MiB, used: {{ used_mib }} MiB"
+      vars:
+        total_mib: "{{ '{:,.0f}'.format((disk_space_after.stdout_lines[1].split()[0] | int) / 1048576) }}"
+        used_mib: "{{ '{:,.0f}'.format((disk_space_after.stdout_lines[1].split()[1] | int) / 1048576) }}"
 
     - name: Add disk space measurements to the job summary
       ansible.builtin.blockinfile:
@@ -42,14 +48,18 @@
         block: |
           ### Root filesystem space: {{ inventory_hostname }}
 
-          | Measurement | Total | Used |
+          | Measurement | Total (MiB) | Used (MiB) |
           |---|---:|---:|
-          | Before cleanup | {{ before_space[0] }} | {{ before_space[1] }} |
-          | After cleanup | {{ after_space[0] }} | {{ after_space[1] }} |
+          | Before cleanup | {{ before_total_mib }} | {{ before_used_mib }} |
+          | After cleanup | {{ after_total_mib }} | {{ after_used_mib }} |
       delegate_to: localhost
       become: false
       vars:
         before_space: "{{ disk_space_before.stdout_lines[1].split() }}"
         after_space: "{{ disk_space_after.stdout_lines[1].split() }}"
+        before_total_mib: "{{ '{:,.0f}'.format((before_space[0] | int) / 1048576) }}"
+        before_used_mib: "{{ '{:,.0f}'.format((before_space[1] | int) / 1048576) }}"
+        after_total_mib: "{{ '{:,.0f}'.format((after_space[0] | int) / 1048576) }}"
+        after_used_mib: "{{ '{:,.0f}'.format((after_space[1] | int) / 1048576) }}"
       when: lookup('env', 'GITHUB_STEP_SUMMARY') | length > 0
       changed_when: false
