@@ -5,8 +5,9 @@
   gather_facts: false
 
   # Cleanup categories live in playbooks/maintenance-cleanup/ as focused task
-  # files. Import each new category here, between the disk-space measurements.
-  # Keep categories safe and idempotent so they can be run independently.
+  # files. Add a category by creating a task file there and importing it between
+  # the disk-space measurements. Keep each category safe and idempotent, and
+  # include a category-specific report in its task file.
   tasks:
     - name: Get root filesystem space before cleanup
       ansible.builtin.command: df --block-size=1 --output=size,used /
@@ -23,9 +24,8 @@
     - name: Clean APT package archives and unused packages
       ansible.builtin.import_tasks: maintenance-cleanup/apt.yml
 
-    # Add future categories here, for example:
-    # - ansible.builtin.import_tasks: maintenance-cleanup/journald.yml
-    # - ansible.builtin.import_tasks: maintenance-cleanup/tempfiles.yml
+    - name: Clean old systemd journal files
+      ansible.builtin.import_tasks: maintenance-cleanup/journald.yml
 
     - name: Get root filesystem space after cleanup
       ansible.builtin.command: df --block-size=1 --output=size,used /

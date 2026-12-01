@@ -1,0 +1,21 @@
+---
+# Vacuuming by age keeps recent journal history while removing older archived
+# files. journalctl does not remove active journal files, so they may contain
+# entries older than the retention period until they are archived.
+- name: Vacuum systemd journal files older than 30 days
+  ansible.builtin.command: journalctl --vacuum-time=30d
+  register: journald_vacuum
+  environment:
+    LC_ALL: C
+  changed_when: journald_vacuum.stdout is search('freed (?!0B\\b)')
+
+- name: Get systemd journal disk usage after cleanup
+  ansible.builtin.command: journalctl --disk-usage
+  register: journald_disk_usage
+  changed_when: false
+
+- name: Report systemd journal cleanup
+  ansible.builtin.debug:
+    msg:
+      - "Journal cleanup occurred: {{ journald_vacuum.changed }}"
+      - "Retention: 30 days; journal data retained: {{ journald_disk_usage.stdout }}"
