@@ -134,7 +134,11 @@ jobs:
                 || '❌ FAIL' }}
 
           FASTCGI_CACHE_BYPASS_DETAILS: >-
-            status=`${{ steps.fastcgi_cache_bypass.outputs.status || 'N/A' }}`
+            query=`${{ steps.fastcgi_cache_bypass.outputs.status || 'N/A' }}`,
+            wp-admin=`${{ steps.fastcgi_cache_bypass.outputs.wp_admin || 'N/A' }}`,
+            wp-login=`${{ steps.fastcgi_cache_bypass.outputs.wp_login || 'N/A' }}`,
+            REST=`${{ steps.fastcgi_cache_bypass.outputs.wp_json || 'N/A' }}`,
+            XML-RPC=`${{ steps.fastcgi_cache_bypass.outputs.xmlrpc || 'N/A' }}`
 
           REDIRECT_RESULT: >-
             ${{ steps.redirect.outcome == 'success'
