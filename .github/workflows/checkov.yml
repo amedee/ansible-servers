@@ -31,7 +31,7 @@ on: # yamllint disable-line rule:truthy
   workflow_dispatch:
 
 concurrency:
-  group: ${{ format('checkov-{0}', github.ref) }}
+  group: ${{ format('checkov-{0}-{1}', github.ref, github.workflow) }}
   cancel-in-progress: true
 
 permissions:
