@@ -16,6 +16,23 @@ server {
         set $skip_cache 1;
     }
 
+    # Never cache WordPress admin, login, REST API, or XML-RPC requests
+    if ($uri ~* "^/wp-admin(/|$)") {
+        set $skip_cache 1;
+    }
+
+    if ($uri ~* "^/wp-login\.php$") {
+        set $skip_cache 1;
+    }
+
+    if ($request_uri ~* "^/wp-json(/|[?]|$)") {
+        set $skip_cache 1;
+    }
+
+    if ($uri ~* "^/xmlrpc\.php$") {
+        set $skip_cache 1;
+    }
+
     # Never cache WordPress feed requests
     if ($uri ~* /feed(/|$)) {
         set $skip_cache 1;
