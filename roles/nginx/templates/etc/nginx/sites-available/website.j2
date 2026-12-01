@@ -111,6 +111,7 @@ server {
     # SSL Configuration
     listen 443 ssl; # managed by Certbot
     listen [::]:443 ssl;
+    http2 on;
 
     ssl_certificate /etc/letsencrypt/live/{{ nginx_hostname }}/fullchain.pem; # managed by Certbot
     ssl_certificate_key /etc/letsencrypt/live/{{ nginx_hostname }}/privkey.pem; # managed by Certbot

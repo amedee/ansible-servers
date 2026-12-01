@@ -10,6 +10,23 @@
       - "php{{ nginx_php_version }}-fpm"
 
   tasks:
+    - name: Render HTTPS site configuration for verification
+      ansible.builtin.set_fact:
+        nginx_https_site_config: >-
+          {{ lookup(
+            'ansible.builtin.template',
+            playbook_dir ~ '/../../templates/etc/nginx/sites-available/website.j2'
+          ) }}
+      vars:
+        nginx_ssl_enabled: true
+
+    - name: Verify HTTP/2 is enabled on HTTPS listeners
+      ansible.builtin.assert:
+        that:
+          - "'listen 443 ssl;' in nginx_https_site_config"
+          - "'listen [::]:443 ssl;' in nginx_https_site_config"
+          - "'http2 on;' in nginx_https_site_config"
+
     - name: Gather package facts
       ansible.builtin.package_facts:
         manager: auto
