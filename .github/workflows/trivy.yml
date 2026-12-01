@@ -57,14 +57,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Install Trivy 0.69.3
-        run: |
-          mkdir -p "${RUNNER_TEMP}/bin"
-          curl --fail --location --retry 5 \
-            https://github.com/aquasecurity/trivy/releases/download/v0.69.3/trivy_0.69.3_Linux-64bit.tar.gz \
-            --output "${RUNNER_TEMP}/trivy.tar.gz"
-          tar -xzf "${RUNNER_TEMP}/trivy.tar.gz" -C "${RUNNER_TEMP}/bin" trivy
-          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
-
-      - name: Scan filesystem with Trivy
-        run: trivy filesystem --config trivy.yaml .
+      - name: Run Trivy vulnerability scanner in fs mode
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          trivy-config: trivy.yaml
