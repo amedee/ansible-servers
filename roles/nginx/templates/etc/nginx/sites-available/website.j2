@@ -86,7 +86,9 @@ server {
             http_503;
 
         add_header X-FastCGI-Cache $upstream_cache_status always;
-        add_header Strict-Transport-Security "max-age=300" always;
+    {% if nginx_ssl_enabled | default(true) %}
+        add_header Strict-Transport-Security "max-age=31536000" always;
+    {% endif %}
     }
 
     # Restrict Access to Hidden Files
@@ -125,6 +127,8 @@ server {
     }
 
 {% if nginx_ssl_enabled | default(true) %}
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
     # SSL Configuration
     listen 443 ssl; # managed by Certbot
     listen [::]:443 ssl;
