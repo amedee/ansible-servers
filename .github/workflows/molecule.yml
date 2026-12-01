@@ -98,6 +98,7 @@ jobs:
       fail-fast: false
       matrix:
         scenario: ${{ fromJson(needs.discover.outputs.scenarios) }}
+      max-parallel: 8
 
     steps:
       - name: Checkout code
@@ -117,6 +118,7 @@ jobs:
         run: mkdir -p "$HOME/.ansible/tmp"
 
       - name: Run Molecule
+        timeout-minutes: 10
         run: molecule test -s "${MATRIX_SCENARIO}"
         working-directory: roles/${{ matrix.scenario.role }}
         env:

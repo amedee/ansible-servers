@@ -5,8 +5,14 @@
     state: present
     install_recommends: false
     update_cache: true
+    update_cache_retries: 20
+    update_cache_retry_max_delay: 60
     cache_valid_time: 86400
     lock_timeout: 300
+  register: unattended_upgrades__apt_result
+  retries: 3
+  delay: 30
+  until: unattended_upgrades__apt_result is succeeded
 
 - name: Enable periodic APT updates and upgrades
   ansible.builtin.copy:

@@ -6,7 +6,13 @@
       - git
     state: present
     update_cache: true
+    update_cache_retries: 20
+    update_cache_retry_max_delay: 60
     cache_valid_time: 86400 # One day
+  register: etckeeper__apt_result
+  retries: 3
+  delay: 30
+  until: etckeeper__apt_result is succeeded
 
 - name: Initialize etckeeper repository
   ansible.builtin.command:

@@ -2,6 +2,14 @@
 - name: Prepare
   hosts: all
   become: true
+  gather_facts: false
+
+  pre_tasks:
+    - name: Random startup delay
+      ansible.builtin.pause:
+        seconds: "{{ 5 + (inventory_hostname | hash('md5') | int(base=16) % 30) }}"
+    - name: Gather facts
+      ansible.builtin.setup:
 
   tasks:
     - name: Install required packages
@@ -10,3 +18,9 @@
           - python3-debian
         state: present
         update_cache: true
+        update_cache_retries: 20
+        update_cache_retry_max_delay: 60
+      register: apt__prepare_apt_result
+      retries: 3
+      delay: 30
+      until: apt__prepare_apt_result is succeeded

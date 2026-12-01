@@ -2,10 +2,12 @@
 - name: APT update
   ansible.builtin.apt:
     update_cache: true
-  retries: 10
-  delay: 5
-  register: apt_result
-  until: apt_result is succeeded
+    update_cache_retries: 20
+    update_cache_retry_max_delay: 60
+  register: apt__update_apt_result
+  retries: 3
+  delay: 30
+  until: apt__update_apt_result is succeeded
 
 - name: APT autoclean
   ansible.builtin.apt:

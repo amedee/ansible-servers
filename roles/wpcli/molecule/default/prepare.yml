@@ -4,13 +4,24 @@
   become: true
   gather_facts: false
 
+  pre_tasks:
+    - name: Random startup delay
+      ansible.builtin.pause:
+        seconds: "{{ 5 + (inventory_hostname | hash('md5') | int(base=16) % 30) }}"
+
   tasks:
     - name: Install PHP CLI
       ansible.builtin.apt:
         name: php-cli
         state: present
         update_cache: true
+        update_cache_retries: 20
+        update_cache_retry_max_delay: 60
         cache_valid_time: 3600
+      register: wpcli__prepare_apt_result
+      retries: 3
+      delay: 30
+      until: wpcli__prepare_apt_result is succeeded
 
   roles:
     - role: keyring

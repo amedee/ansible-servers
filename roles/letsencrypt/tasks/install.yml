@@ -10,20 +10,61 @@
 
 - name: Install snap Certbot
   block:
+    - name: Wait for snapd to become ready
+      ansible.builtin.command:
+        cmd: snap version
+      register: letsencrypt_snapd_readiness
+      changed_when: false
+      retries: 3
+      delay: 30
+      until: letsencrypt_snapd_readiness is succeeded
+
+    - name: Wait for snapd system seed to load
+      ansible.builtin.command:
+        cmd: snap wait system seed.loaded
+      register: letsencrypt_snapd_seed
+      changed_when: false
+      retries: 3
+      delay: 30
+      until: letsencrypt_snapd_seed is succeeded
+
     - name: Install Certbot
       ansible.builtin.command:
         cmd: snap install --classic certbot
         creates: /snap/bin/certbot
       register: letsencrypt_certbot_install
-      retries: 5
-      delay: 60
-      until: letsencrypt_certbot_install.rc == 0
+      retries: 3
+      delay: 30
+      until: letsencrypt_certbot_install is succeeded
 
   rescue:
     - name: Show snap version
       ansible.builtin.command: snap version
       register: letsencrypt_snap_version
       changed_when: false
+      failed_when: false
+
+    - name: Show snapd service status
+      ansible.builtin.command:
+        cmd: systemctl status snapd.service snapd.socket --no-pager --full
+      register: letsencrypt_snapd_status
+      changed_when: false
+      failed_when: false
+
+    - name: Show snapd journal
+      ansible.builtin.command:
+        argv:
+          - journalctl
+          - -u
+          - snapd.service
+          - -u
+          - snapd.socket
+          - -n
+          - "100"
+          - --no-pager
+      register: letsencrypt_snapd_journal
+      changed_when: false
+      failed_when: false
 
     - name: Show snap changes
       ansible.builtin.command: snap changes
@@ -34,7 +75,11 @@
     - name: Show snap tasks for recent changes
       ansible.builtin.shell: |
         set -o pipefail
-        snap changes --abs-time | tail -n +2 | head -n 5 | awk '{print $1}' | while read id; do
+        snap changes --abs-time \
+          | tail -n +2 \
+          | head -n 5 \
+          | awk '{print $1}' \
+          | while read id; do
           echo "===== CHANGE $id ====="
           snap tasks "$id" || true
         done
@@ -53,7 +98,15 @@
     - name: Display snap diagnostics
       ansible.builtin.debug:
         msg:
+          - "Failed task: {{ ansible_failed_task.name | default('unknown') }}"
+          - "Failure: {{ ansible_failed_result.msg | default('') }}"
+          - >-
+            Return code: {{ ansible_failed_result.rc | default('unknown') }}
+          - "stdout: {{ ansible_failed_result.stdout | default('') }}"
+          - "stderr: {{ ansible_failed_result.stderr | default('') }}"
           - "{{ letsencrypt_snap_version.stdout_lines | default([]) }}"
+          - "{{ letsencrypt_snapd_status.stdout_lines | default([]) }}"
+          - "{{ letsencrypt_snapd_journal.stdout_lines | default([]) }}"
           - "{{ letsencrypt_snap_changes.stdout_lines | default([]) }}"
           - "{{ letsencrypt_snap_tasks.stdout_lines | default([]) }}"
           - "{{ letsencrypt_snap_connectivity.stdout_lines | default([]) }}"

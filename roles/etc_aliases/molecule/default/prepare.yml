@@ -4,12 +4,23 @@
   become: true
   gather_facts: false
 
+  pre_tasks:
+    - name: Random startup delay
+      ansible.builtin.pause:
+        seconds: "{{ 5 + (inventory_hostname | hash('md5') | int(base=16) % 30) }}"
+
   tasks:
     - name: Install Postfix for aliases database verification
       ansible.builtin.apt:
         name: postfix
         state: present
         update_cache: true
+        update_cache_retries: 20
+        update_cache_retry_max_delay: 60
         cache_valid_time: 86400
       environment:
         DEBIAN_FRONTEND: noninteractive
+      register: etc_aliases__prepare_apt_result
+      retries: 3
+      delay: 30
+      until: etc_aliases__prepare_apt_result is succeeded

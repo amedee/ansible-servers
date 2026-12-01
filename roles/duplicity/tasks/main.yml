@@ -13,8 +13,14 @@
       - duplicity
     state: present
     update_cache: true
+    update_cache_retries: 20
+    update_cache_retry_max_delay: 60
     cache_valid_time: 86400 # One day
     lock_timeout: 300 # 5 minutes
+  register: duplicity__install_apt_result
+  retries: 3
+  delay: 30
+  until: duplicity__install_apt_result is succeeded
 
 - name: Create Duplicity config directory
   ansible.builtin.file:

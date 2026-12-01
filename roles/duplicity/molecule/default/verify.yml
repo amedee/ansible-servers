@@ -61,11 +61,16 @@
         name: "duplicity={{ item }}"
         state: present
         update_cache: true
+        update_cache_retries: 20
+        update_cache_retry_max_delay: 60
         cache_valid_time: 86400 # One day
         lock_timeout: 300 # 5 minutes
-      register: duplicity_install_attempt
-      failed_when: false
+      register: duplicity__verify_apt_result
+      ignore_errors: true
       loop: "{{ duplicity_available_blocked_versions }}"
+      retries: 3
+      delay: 30
+      until: duplicity__verify_apt_result is succeeded
 
     - name: Assert blocked versions cannot be installed
       ansible.builtin.assert:
@@ -74,7 +79,7 @@
         fail_msg: >-
           Duplicity version {{ item.item }} was unexpectedly installable.
           {{ item.msg | default('') }}
-      loop: "{{ duplicity_install_attempt.results }}"
+      loop: "{{ duplicity__verify_apt_result.results }}"
 
     - name: Create test Duplicity package
       ansible.builtin.copy:

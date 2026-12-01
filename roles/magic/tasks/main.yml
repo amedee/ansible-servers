@@ -4,8 +4,14 @@
     name: "{{ magic_software }}"
     state: present
     update_cache: true
+    update_cache_retries: 20
+    update_cache_retry_max_delay: 60
     cache_valid_time: 86400 # One day
     lock_timeout: 300 # 5 minutes
+  register: magic__apt_result
+  retries: 3
+  delay: 30
+  until: magic__apt_result is succeeded
 
 - name: Teach the Apprentice New Spells
   ansible.builtin.copy:

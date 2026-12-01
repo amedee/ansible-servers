@@ -2,7 +2,14 @@
 - name: Prepare
   hosts: all
   become: true
-  gather_facts: true
+  gather_facts: false
+
+  pre_tasks:
+    - name: Random startup delay
+      ansible.builtin.pause:
+        seconds: "{{ 5 + (inventory_hostname | hash('md5') | int(base=16) % 30) }}"
+    - name: Gather facts
+      ansible.builtin.setup:
 
   roles:
     - apt

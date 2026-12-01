@@ -18,7 +18,13 @@
     - name: Update APT cache
       ansible.builtin.apt:
         update_cache: true
+        update_cache_retries: 20
+        update_cache_retry_max_delay: 60
         cache_valid_time: 3600
+      register: munin_node__converge_apt_result
+      retries: 3
+      delay: 30
+      until: munin_node__converge_apt_result is succeeded
 
   roles:
     - munin_node
