@@ -18,7 +18,7 @@
 
 - name: Imbue the System With Magic
   ansible.builtin.template:
-    src: usr/local/bin/✨.j2
+    src: usr/local/bin/✨.sh.j2
     dest: "{{ magic_script_dest }}"
     owner: root
     group: root

@@ -10,15 +10,12 @@ on: # yamllint disable-line rule:truthy
       - synchronize
     paths:
       - "**/*.sh"
-      - "**/*.bash"
-      - "**/*.bats"
-      - "**/*.dash"
-      - "**/*.ksh"
-      - "**/*.zsh"
       - "**/*.sh.j2"
-      - "roles/magic/templates/usr/local/bin/*.j2"
-      - "roles/mailinabox/molecule/default/files/root/mailinabox/tools/dns_update"
-      - "roles/munin_node/files/usr/share/munin/plugins/backup_size"
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.sh"
   workflow_call:
   workflow_dispatch:
 

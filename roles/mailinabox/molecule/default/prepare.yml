@@ -19,7 +19,7 @@
 
     - name: Create dummy DNS update script
       ansible.builtin.copy:
-        src: "{{ playbook_dir }}/files/root/mailinabox/tools/dns_update"
+        src: "{{ playbook_dir }}/files/root/mailinabox/tools/dns_update.sh"
         dest: /root/mailinabox/tools/dns_update
         owner: root
         group: root

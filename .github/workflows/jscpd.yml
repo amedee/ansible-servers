@@ -11,8 +11,6 @@ on: # yamllint disable-line rule:truthy
     paths:
       - "**/*.py"
       - "**/*.sh"
-      - "**/*.bash"
-      - "**/*.bats"
       - "**/*.yml"
       - "**/*.yaml"
       - "**/*.j2"
@@ -32,6 +30,7 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - "**/*.sh"
       - ".github/**/*.yml"
       - "playbooks/**/*.yml"
       - "!playbooks/site.yml"
