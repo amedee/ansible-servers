@@ -3,6 +3,10 @@
   ansible.builtin.import_tasks:
     file: dns.yml
 
+- name: Configure Mail-in-a-Box backups
+  ansible.builtin.import_tasks:
+    file: backup.yml
+
 - name: Configure Mail-in-a-Box firewall
   ansible.builtin.import_tasks:
     file: firewall.yml

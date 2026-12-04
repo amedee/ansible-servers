@@ -25,6 +25,8 @@
       tags: [swapfile]
     - role: apt
       tags: [apt]
+    - role: duplicity
+      tags: [duplicity]
     - role: base_linux
       tags: [base_linux]
     - role: localepurge
@@ -61,8 +63,6 @@
       tags: [mailinabox]
     - role: dovecot
       tags: [dovecot]
-    - role: duplicity
-      tags: [duplicity]
     - role: munin
       tags: [munin]
 

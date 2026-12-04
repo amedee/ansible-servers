@@ -1,13 +1,11 @@
 # duplicity
 
-Configure Duplicity mail backups.
+Install Duplicity and preserve its package archives through an APT hook.
 
 ## Table of contents
 
 - [Requirements](#requirements)
 - [Default Variables](#default-variables)
-  - [duplicity_backup_age](#duplicity_backup_age)
-  - [duplicity_backup_target](#duplicity_backup_target)
   - [duplicity_blocked_versions](#duplicity_blocked_versions)
 - [Dependencies](#dependencies)
 - [License](#license)
@@ -20,22 +18,6 @@ Configure Duplicity mail backups.
 - Minimum Ansible version: `2.21`
 
 ## Default Variables
-
-### duplicity_backup_age
-
-#### Default value
-
-```YAML
-duplicity_backup_age: 3
-```
-
-### duplicity_backup_target
-
-#### Default value
-
-```YAML
-duplicity_backup_target: s3://s3.us-east-1.amazonaws.com/backups-by-amedee/mail-in-a-box
-```
 
 ### duplicity_blocked_versions
 

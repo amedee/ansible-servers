@@ -22,23 +22,6 @@
   delay: 30
   until: duplicity__install_apt_result is succeeded
 
-- name: Create Duplicity config directory
-  ansible.builtin.file:
-    path: /home/user-data/backup
-    state: directory
-    owner: root
-    group: root
-    mode: "0700"
-
-- name: Configure Duplicity
-  ansible.builtin.template:
-    src: home/user-data/backup/custom.yaml.j2
-    dest: /home/user-data/backup/custom.yaml
-    owner: root
-    group: root
-    mode: "0600"
-  no_log: true
-
 - name: Create apt-backup-duplicity.sh script
   ansible.builtin.copy:
     src: usr/local/bin/apt-backup-duplicity.sh
