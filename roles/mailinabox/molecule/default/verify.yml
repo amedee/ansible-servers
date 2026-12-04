@@ -4,6 +4,45 @@
   gather_facts: false
 
   tasks:
+    - name: Read Mail-in-a-Box backup configuration
+      ansible.builtin.slurp:
+        src: /home/user-data/backup/custom.yaml
+      register: mailinabox_backup_config
+
+    - name: Verify Mail-in-a-Box backup configuration values
+      ansible.builtin.assert:
+        that:
+          - "'min_age_in_days: 3' in (mailinabox_backup_config.content | b64decode)"
+          - >-
+            'target: s3://s3.us-east-1.amazonaws.com/backups-by-amedee/mail-in-a-box'
+            in (mailinabox_backup_config.content | b64decode)
+          - "'target_user: foo' in (mailinabox_backup_config.content | b64decode)"
+          - "'target_pass: bar' in (mailinabox_backup_config.content | b64decode)"
+
+    - name: Check Mail-in-a-Box backup directory permissions
+      ansible.builtin.stat:
+        path: /home/user-data/backup
+      register: mailinabox_backup_directory
+
+    - name: Verify Mail-in-a-Box backup directory permissions
+      ansible.builtin.assert:
+        that:
+          - mailinabox_backup_directory.stat.pw_name == "root"
+          - mailinabox_backup_directory.stat.gr_name == "root"
+          - mailinabox_backup_directory.stat.mode == "0700"
+
+    - name: Check Mail-in-a-Box backup configuration permissions
+      ansible.builtin.stat:
+        path: /home/user-data/backup/custom.yaml
+      register: mailinabox_backup_file
+
+    - name: Verify Mail-in-a-Box backup configuration permissions
+      ansible.builtin.assert:
+        that:
+          - mailinabox_backup_file.stat.pw_name == "root"
+          - mailinabox_backup_file.stat.gr_name == "root"
+          - mailinabox_backup_file.stat.mode == "0600"
+
     - name: Read DNS update calls
       ansible.builtin.slurp:
         src: /tmp/dns-update-calls

@@ -5,7 +5,7 @@ galaxy_info:
   role_name: duplicity
   namespace: amedee
 
-  description: Configure Duplicity mail backups.
+  description: Install Duplicity and preserve its package archives through an APT hook.
   license: MIT
   min_ansible_version: "2.21"
 
@@ -13,11 +13,9 @@ galaxy_info:
     - name: Ubuntu
       versions:
         - jammy
-        - noble
         - resolute
 
   galaxy_tags:
     - backup
     - duplicity
     - encryption
-    - mail

@@ -25,15 +25,6 @@ Install and configure Nginx web hosting.
 
 - Minimum Ansible version: `2.21`
 
-## HTTP/2
-
-HTTP/2 is enabled by default for HTTPS virtual hosts rendered by this role.
-The role uses Nginx's modern `http2 on;` directive in the shared HTTPS server
-block, so it does not need to be configured separately for each site.
-
-The role installs Nginx from the official nginx.org repository, whose supported
-Ubuntu packages provide this directive (Nginx 1.25.1 and later).
-
 ## Default Variables
 
 ### nginx_apt_pinning_files

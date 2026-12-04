@@ -5,7 +5,7 @@ galaxy_info:
   role_name: mailinabox
   namespace: amedee
 
-  description: Customize Mail-in-a-Box DNS, firewall, and web settings.
+  description: Configure Mail-in-a-Box backups, DNS, firewall, and web settings.
   license: MIT
   min_ansible_version: "2.21"
 
@@ -13,12 +13,12 @@ galaxy_info:
     - name: Ubuntu
       versions:
         - jammy
-        - noble
         - resolute
 
   galaxy_tags:
-    - mail
     - dns
+    - backup
     - firewall
     - web
+    - mail
     - mailinabox

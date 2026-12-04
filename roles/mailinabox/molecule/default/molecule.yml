@@ -7,6 +7,20 @@ platforms:
     hostname: mailinabox-jammy
     image: geerlingguy/docker-ubuntu2204-ansible:latest
     pre_build_image: true
+    groups:
+      - mailservers
+    privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    command: /sbin/init
+
+  - name: mailinabox-resolute
+    hostname: mailinabox-resolute
+    image: geerlingguy/docker-ubuntu2604-ansible:latest
+    pre_build_image: true
+    groups:
+      - mailservers
     privileged: true
     cgroupns_mode: host
     volumes:
