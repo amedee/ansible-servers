@@ -11,9 +11,9 @@ on: # yamllint disable-line rule:truthy
       - "roles/**"
       - "group_vars/**"
       - "host_vars/**"
-      - "ansible.cfg"
-      - "requirements.yml"
-      - "requirements.txt"
+      - "!ansible.cfg"
+      - "!requirements.yml"
+      - "!requirements*.txt"
       - "!**/*.md"
   schedule:
     - cron: "10 3 * * SAT"
