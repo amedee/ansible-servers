@@ -1,0 +1,35 @@
+
+\usepackage[defaultlines=2,all]{nowidow}
+
+\usepackage{needspace}
+\usepackage{etoolbox}
+
+% Keep headings together with the following content.
+\pretocmd{\section}{\Needspace{10\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{4\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\Needspace{4\baselineskip}}{}{}
+
+% Compact tables.
+\AtBeginEnvironment{longtable}{%
+  \setlength{\LTpre}{0pt}
+  \setlength{\LTpost}{0pt}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{0.9}
+}
+
+% Unicode symbol fallback.
+\usepackage{fontspec}
+
+\directlua{
+  luaotfload.add_fallback("symbolfallback", {
+    "Symbola:"
+  })
+}
+
+\setmainfont{Latin Modern Roman}[
+  RawFeature={fallback=symbolfallback}
+]
+
+\setsansfont{Latin Modern Sans}[
+  RawFeature={fallback=symbolfallback}
+]

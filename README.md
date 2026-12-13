@@ -31,6 +31,8 @@ automation, and secure defaults.
 ansible-playbook playbooks/site.yml
 ```
 
+<!-- pandoc-page-break -->
+
 ## ✅ Continuous Integration & Code Quality
 
 This repository uses CI to continuously validate configuration quality:
@@ -106,7 +108,7 @@ Timelapse visualisation of how this infrastructure codebase evolved over time.
   https://results.pre-commit.ci/latest/github/amedee/ansible-servers/main
 [license-badge]: https://img.shields.io/badge/License-MIT-yellow.svg
 [license-link]: https://opensource.org/licenses/MIT
-[checks files]: roles/postfix/files/checks
+[checks files]: roles/postfix/files/etc/postfix/checks
 [securitysage]:
   https://web.archive.org/web/20070106001401/http://www.securitysage.com:80/guides/postfix_uce.html
 [gource-thumbnail]: https://gource-by-amedee.s3.amazonaws.com/gource-latest.gif

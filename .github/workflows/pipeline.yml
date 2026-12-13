@@ -93,6 +93,9 @@ jobs:
   jscpd:
     uses: ./.github/workflows/jscpd.yml
 
+  luacheck:
+    uses: ./.github/workflows/luacheck.yml
+
   markdownlint:
     uses: ./.github/workflows/markdownlint.yml
 
@@ -141,6 +144,7 @@ jobs:
       - gitleaks
       - isort
       - jscpd
+      - luacheck
       - markdownlint
       - mypy
       - pylint

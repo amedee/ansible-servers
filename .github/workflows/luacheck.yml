@@ -1,0 +1,46 @@
+---
+name: 🛠️ Code Quality — Luacheck
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    types:
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+    paths:
+      - "**/*.lua"
+      - ".luacheckrc"
+      - ".github/workflows/luacheck.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.lua"
+      - ".luacheckrc"
+      - ".github/workflows/luacheck.yml"
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('luacheck-{0}', github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  luacheck:
+    name: Luacheck
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Luacheck
+        uses: lunarmodules/luacheck@cc089e3f65acdd1ef8716cc73a3eca24a6b845e4 # v1.2.0
+        with:
+          args: .
