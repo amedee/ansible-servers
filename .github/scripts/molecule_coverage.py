@@ -7,7 +7,6 @@ import argparse
 import json
 import os
 import pathlib
-import subprocess
 
 from ruamel.yaml import YAML
 
@@ -75,7 +74,6 @@ def write_discovery_summary(
     """Write the discovery information to the GitHub step summary."""
     repository_name = os.environ["GITHUB_REPOSITORY"]
     sha = os.environ["GITHUB_SHA"]
-    server = os.environ["GITHUB_SERVER_URL"]
 
     with pathlib.Path(path).open("a", encoding="utf-8") as summary:
         summary.write("### Discovered roles\n\n")
@@ -89,7 +87,7 @@ def write_discovery_summary(
 
         for scenario in scenarios:
             scenario_path = scenario["path"]
-            scenario_url = f"{server}/{repository_name}/tree/{sha}/{scenario_path}"
+            scenario_url = f"/{repository_name}/tree/{sha}/{scenario_path}"
 
             summary.write(
                 f"| `{scenario['role']}` | `{scenario['scenario']}` | [`{scenario_path}`]({scenario_url}) |\n"
@@ -143,7 +141,7 @@ def render_coverage(
     ]
 
     for role in roles:
-        role_url = f"https://github.com/{repository()}/tree/main/roles/{role}"
+        role_url = f"roles/{role}"
 
         molecule = "✅" if role in covered_roles else "❌"
         lines.append(f"| [`{role}`]({role_url}) | {descriptions[role]} | {molecule} |")
@@ -156,26 +154,6 @@ def render_coverage(
     )
 
     return "\n".join(lines)
-
-
-def repository() -> str:
-    """Return the current GitHub repository."""
-    result = subprocess.run(
-        ["git", "config", "--get", "remote.origin.url"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-
-    remote = result.stdout.strip()
-
-    if remote.endswith(".git"):
-        remote = remote[:-4]
-
-    if remote.startswith("git@github.com:"):
-        return remote.removeprefix("git@github.com:")
-
-    return remote.removeprefix("https://github.com/")
 
 
 def update_readme(path: str, coverage: str) -> None:

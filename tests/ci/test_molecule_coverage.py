@@ -98,7 +98,11 @@ class MoleculeCoverageTest(unittest.TestCase):
         scenarios = json.loads(lines[2].split("=", 1)[1])
         self.assertEqual(["alpha"], [scenario["role"] for scenario in scenarios])
         summary_text = summary.read_text(encoding="utf-8")
-        self.assertIn("https://github.com/owner/repo/tree/abc123/roles/alpha", summary_text)
+        self.assertIn(
+            "[`roles/alpha/molecule/default`](/owner/repo/tree/abc123/roles/alpha/molecule/default)",
+            summary_text,
+        )
+        self.assertNotIn("https://github.com/", summary_text)
 
     def test_calculates_coverage_and_color_thresholds(self) -> None:
         """Count distinct covered roles and apply the configured color bands."""
@@ -130,26 +134,12 @@ class MoleculeCoverageTest(unittest.TestCase):
         scenarios = [{"role": "alpha", "scenario": "default", "path": "roles/alpha"}]
 
         with contextlib.chdir(self.directory):
-            with patch.object(molecule_coverage, "repository", return_value="owner/repo"):
-                coverage = molecule_coverage.render_coverage(["alpha", "beta"], scenarios)
+            coverage = molecule_coverage.render_coverage(["alpha", "beta"], scenarios)
 
-        self.assertIn("[`alpha`](https://github.com/owner/repo/tree/main/roles/alpha)", coverage)
+        self.assertIn("[`alpha`](roles/alpha)", coverage)
+        self.assertNotIn("https://github.com/", coverage)
         self.assertIn("First \\| role | ✅", coverage)
         self.assertIn("Second role | ❌", coverage)
-
-    def test_repository_normalizes_https_and_ssh_remotes(self) -> None:
-        """Return owner/repository for supported GitHub remote formats."""
-        for remote, expected in (
-            ("https://github.com/owner/repo.git\n", "owner/repo"),
-            ("git@github.com:owner/repo.git\n", "owner/repo"),
-        ):
-            with self.subTest(remote=remote):
-                with patch.object(
-                    molecule_coverage.subprocess,
-                    "run",
-                    return_value=Namespace(stdout=remote),
-                ):
-                    self.assertEqual(expected, molecule_coverage.repository())
 
     def test_update_readme_replaces_or_appends_coverage(self) -> None:
         """Replace a marked section, or append one when markers are absent."""
@@ -205,8 +195,7 @@ class MoleculeCoverageTest(unittest.TestCase):
         )
 
         with contextlib.chdir(self.directory):
-            with patch.object(molecule_coverage, "repository", return_value="owner/repo"):
-                molecule_coverage.coverage_command(args)
+            molecule_coverage.coverage_command(args)
 
         readme_text = readme.read_text(encoding="utf-8")
         self.assertIn(molecule_coverage.COVERAGE_START, readme_text)
