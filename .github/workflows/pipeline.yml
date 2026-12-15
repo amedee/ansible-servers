@@ -6,15 +6,16 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - ".github/workflows/pipeline.yml"
+      - "group_vars/**"
+      - "host_vars/**"
       - "inventory/**"
       - "playbooks/site.yml"
       - "roles/**"
-      - "group_vars/**"
-      - "host_vars/**"
-      - "!ansible.cfg"
-      - "!requirements.yml"
-      - "!requirements*.txt"
       - "!**/*.md"
+      - "!ansible.cfg"
+      - "!requirements*.txt"
+      - "!requirements.yml"
   schedule:
     - cron: "10 3 * * SAT"
   workflow_dispatch:
