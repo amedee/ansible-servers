@@ -124,6 +124,7 @@ wp_plugins:
   - jetpack-boost
   - jetpack-protect
   - merpress
+  - nginx-helper
   - performance-lab
   - plugin-report
   - public-post-preview
