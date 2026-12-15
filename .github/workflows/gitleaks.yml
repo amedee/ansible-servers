@@ -31,10 +31,30 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - ".github/workflows/gitleaks.yml"
+      - "**/*.py"
       - "**/*.sh"
-      - ".github/**/*.yml"
-      - "playbooks/**/*.yml"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.json"
+      - "**/*.j2"
+      - "**/*.conf"
+      - "**/*.txt"
+      - "**/*.toml"
+      - "**/*.cfg"
+      - "**/*.ini"
+      - "**/*.php"
+      - "**/*.html"
+      - "**/*.pcre"
+      - "**/*.pref"
+      - "**/Dockerfile"
+      - ".github/**"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
       - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 

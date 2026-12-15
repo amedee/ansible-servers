@@ -21,8 +21,18 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - ".github/workflows/ansible-lint.yml"
       - "playbooks/**/*.yml"
+      - "ansible.cfg"
+      - ".ansible-lint.yml"
+      - "requirements.yml"
+      - ".github/actions/restore-ansible-cache/action.yml"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
       - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 

@@ -16,9 +16,16 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - ".github/workflows/zizmor.yml"
       - ".github/**"
-      - "playbooks/**/*.yml"
+      - "zizmor.yaml"
+      - "requirements.txt"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
       - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 

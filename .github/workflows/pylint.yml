@@ -13,6 +13,21 @@ on: # yamllint disable-line rule:truthy
       - ".pylintrc"
       - "requirements.txt"
       - ".github/actions/setup-python-pip/action.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/pylint.yml"
+      - "**/*.py"
+      - ".pylintrc"
+      - "requirements.txt"
+      - ".github/actions/setup-python-pip/action.yml"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
+      - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 

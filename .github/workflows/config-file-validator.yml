@@ -24,9 +24,24 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
-      - ".github/**/*.yml"
-      - "playbooks/**/*.yml"
+      - ".github/workflows/config-file-validator.yml"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.json"
+      - "**/*.toml"
+      - "**/*.cfg"
+      - "**/*.ini"
+      - "**/*.conf"
+      - "**/*.pcre"
+      - "**/*.pref"
+      - "**/*.txt"
+      - "**/Dockerfile"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
       - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 

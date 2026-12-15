@@ -16,9 +16,16 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
-      - ".github/**/*.yml"
-      - "playbooks/**/*.yml"
+      - ".github/workflows/yamllint.yml"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "requirements.txt"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
       - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 

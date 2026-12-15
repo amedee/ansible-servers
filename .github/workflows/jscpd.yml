@@ -30,10 +30,30 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - ".github/workflows/jscpd.yml"
+      - "**/*.py"
       - "**/*.sh"
-      - ".github/**/*.yml"
-      - "playbooks/**/*.yml"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.j2"
+      - "**/*.conf"
+      - "**/*.html"
+      - "**/*.php"
+      - "**/*.json"
+      - "**/*.pcre"
+      - "**/*.txt"
+      - "**/*.ini"
+      - "**/*.cfg"
+      - "**/*.toml"
+      - "**/*.pref"
+      - "**/Dockerfile"
+      - "!**/molecule/**"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
       - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 

@@ -6,6 +6,7 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - ".github/workflows/update-ansible-requirements.yml"
       - "requirements.txt"
       - "requirements.yml"
       - ".github/actions/setup-python-pip/action.yml"

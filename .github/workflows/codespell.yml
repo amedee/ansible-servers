@@ -29,10 +29,29 @@ on: # yamllint disable-line rule:truthy
     branches:
       - main
     paths:
+      - ".github/workflows/codespell.yml"
+      - "**/*.py"
       - "**/*.sh"
-      - ".github/**/*.yml"
-      - "playbooks/**/*.yml"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.json"
+      - "**/*.j2"
+      - "**/*.conf"
+      - "**/*.txt"
+      - "**/*.toml"
+      - "**/*.cfg"
+      - "**/*.ini"
+      - "**/*.pcre"
+      - "**/*.pref"
+      - "**/Dockerfile"
+      - ".codespellrc"
+      - ".codespell-ignore"
+      - "!.github/workflows/pipeline.yml"
+      - "!group_vars/**"
+      - "!host_vars/**"
+      - "!inventory/**"
       - "!playbooks/site.yml"
+      - "!roles/**"
   workflow_call:
   workflow_dispatch:
 
