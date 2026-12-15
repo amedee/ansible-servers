@@ -38,6 +38,13 @@ jobs:
           INPUTS_HOST: ${{ inputs.host }}
         run: bash .github/scripts/smoketests/web/web-homepage.sh
 
+      - name: Verify static asset caching
+        id: static_asset
+        continue-on-error: true
+        env:
+          INPUTS_HOST: ${{ inputs.host }}
+        run: bash .github/scripts/smoketests/web/web-static-asset.sh
+
       - name: Verify FastCGI cache
         id: fastcgi_cache
         continue-on-error: true
@@ -118,6 +125,16 @@ jobs:
 
           HOMEPAGE_DETAILS: >-
             HTTP `${{ steps.homepage.outputs.status || 'N/A' }}`, `${{ steps.homepage.outputs.size || 'N/A' }}` bytes
+
+          STATIC_ASSET_RESULT: >-
+            ${{ steps.static_asset.outcome == 'success'
+                && '✅ PASS'
+                || '❌ FAIL' }}
+
+          STATIC_ASSET_DETAILS: >-
+            HTTP `${{ steps.static_asset.outputs.status || 'N/A' }}` for
+            `${{ steps.static_asset.outputs.asset || 'N/A' }}`,
+            Cache-Control `${{ steps.static_asset.outputs.cache_control || 'N/A' }}`
 
           FASTCGI_CACHE_RESULT: >-
             ${{ steps.fastcgi_cache.outcome == 'success'
@@ -219,6 +236,7 @@ jobs:
             echo "| Test | Result | Details |"
             echo "|------|--------|---------|"
             echo "| Homepage | ${HOMEPAGE_RESULT} | ${HOMEPAGE_DETAILS} |"
+            echo "| Static asset caching | ${STATIC_ASSET_RESULT} | ${STATIC_ASSET_DETAILS} |"
             echo "| FastCGI cache | ${FASTCGI_CACHE_RESULT} | ${FASTCGI_CACHE_DETAILS} |"
             echo "| FastCGI cache bypass | ${FASTCGI_CACHE_BYPASS_RESULT} | ${FASTCGI_CACHE_BYPASS_DETAILS} |"
             echo "| HTTP→HTTPS redirect | ${REDIRECT_RESULT} | ${REDIRECT_DETAILS} |"
@@ -234,6 +252,7 @@ jobs:
       - name: Fail if any smoke test failed
         if: >-
           steps.homepage.outcome != 'success' ||
+          steps.static_asset.outcome != 'success' ||
           steps.fastcgi_cache.outcome != 'success' ||
           steps.fastcgi_cache_bypass.outcome != 'success' ||
           steps.redirect.outcome != 'success' ||
