@@ -2,6 +2,11 @@
 name: 🧪 Molecule Tests
 
 on: # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+    paths:
+      - 'roles/*/molecule/**'
   pull_request:
     types:
       - opened
@@ -69,6 +74,7 @@ jobs:
         id: detect
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         env:
+          MOLECULE_ONLY: ${{ github.event_name == 'push' }}
           BASE_SHA: >-
             ${{ github.event_name == 'pull_request'
                 && github.event.pull_request.base.sha
@@ -78,14 +84,20 @@ jobs:
                 && github.event.pull_request.head.sha
                 || github.sha }}
         run: |
+          molecule_only=()
+          if [[ "${MOLECULE_ONLY}" == "true" ]]; then
+            molecule_only+=(--molecule-only)
+          fi
           python3 .github/scripts/ansible_changes.py \
             --base "${BASE_SHA}" \
             --head "${HEAD_SHA}" \
+            "${molecule_only[@]}" \
             --output "${GITHUB_OUTPUT}"
 
   discover:
     name: 🔍 Discover scenarios
     needs: detect
+    if: needs.detect.outputs.mode != 'none'
     uses: ./.github/workflows/molecule-discover.yml
     with:
       selected_roles: ${{ needs.detect.outputs.roles }}

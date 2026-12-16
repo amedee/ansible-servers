@@ -47,10 +47,10 @@ class AnsibleChangesTest(unittest.TestCase):
         file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.write_text(contents, encoding="utf-8")
 
-    def detect_changes(self, base: str, head: str) -> ansible_changes.ChangePlan:
+    def detect_changes(self, base: str, head: str, molecule_only: bool = False) -> ansible_changes.ChangePlan:
         """Detect changes from the temporary repository."""
         with contextlib.chdir(self.repository):
-            return ansible_changes.detect_changes(base, head)
+            return ansible_changes.detect_changes(base, head, molecule_only=molecule_only)
 
     def test_selects_all_changed_roles_without_related_roles(self) -> None:
         """Select all changed role directories, without dependent roles."""
@@ -121,6 +121,35 @@ class AnsibleChangesTest(unittest.TestCase):
         self.assertEqual(
             ansible_changes.ChangePlan("none", []),
             self.detect_changes(base, head),
+        )
+
+    def test_molecule_only_push_selects_changed_role(self) -> None:
+        """Select the changed role when a push only changes its Molecule tests."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write("roles/php/molecule/default/verify.yml", "- name: Verify\n")
+        base = self.commit("Initial Molecule scenario")
+
+        self.write("roles/php/molecule/default/verify.yml", "- name: Updated verify\n")
+        head = self.commit("Update Molecule scenario")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("roles", ["php"]),
+            self.detect_changes(base, head, molecule_only=True),
+        )
+
+    def test_molecule_and_production_role_changes_are_a_no_op_on_push(self) -> None:
+        """Skip push runs when Molecule tests and production role files both change."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write("roles/php/molecule/default/verify.yml", "- name: Verify\n")
+        base = self.commit("Initial role and scenario")
+
+        self.write("roles/php/molecule/default/verify.yml", "- name: Updated verify\n")
+        self.write("roles/php/tasks/main.yml", "- name: Updated PHP\n")
+        head = self.commit("Update scenario and role")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("none", []),
+            self.detect_changes(base, head, molecule_only=True),
         )
 
     def test_pipeline_workflow_change_is_a_no_op(self) -> None:
