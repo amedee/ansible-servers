@@ -8,8 +8,14 @@ import json
 import pathlib
 import subprocess
 
-GLOBAL_PATHS = {"ansible.cfg", "requirements.yml", "requirements.txt"}
+GLOBAL_PATHS = {
+    "ansible.cfg",
+    "requirements-molecule.txt",
+    "requirements.yml",
+    "requirements.txt",
+}
 GLOBAL_DIRECTORIES = {"group_vars", "host_vars", "inventory", "playbooks"}
+IGNORED_DIRECTORIES = {".github", "tests"}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -70,10 +76,10 @@ def detect_changes(base: str, head: str, force_full: bool = False) -> ChangePlan
 
     if not full_run:
         for path in changed_paths:
-            if not path or path.endswith(".md"):
-                continue
-
             parts = pathlib.PurePosixPath(path).parts
+
+            if not path or path.endswith(".md") or (parts and parts[0] in IGNORED_DIRECTORIES):
+                continue
 
             if path in GLOBAL_PATHS or (parts and parts[0] in GLOBAL_DIRECTORIES):
                 full_run = True

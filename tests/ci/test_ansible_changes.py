@@ -82,6 +82,20 @@ class AnsibleChangesTest(unittest.TestCase):
             self.detect_changes(base, head),
         )
 
+    def test_molecule_requirements_change_requires_full_run(self) -> None:
+        """Select the full run when Molecule dependencies change."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write("requirements-molecule.txt", "molecule==25.0.0\n")
+        base = self.commit("Initial Molecule requirements")
+
+        self.write("requirements-molecule.txt", "molecule==26.0.0\n")
+        head = self.commit("Update Molecule requirements")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("full", []),
+            self.detect_changes(base, head),
+        )
+
     def test_deleted_or_renamed_role_requires_full_run(self) -> None:
         """Select the full run when a role is removed or renamed."""
         self.write("roles/old/tasks/main.yml", "- name: Old role\n")
@@ -103,6 +117,68 @@ class AnsibleChangesTest(unittest.TestCase):
 
         self.write("roles/php/README.md", "Updated role documentation\n")
         head = self.commit("Update role documentation")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("none", []),
+            self.detect_changes(base, head),
+        )
+
+    def test_pipeline_workflow_change_is_a_no_op(self) -> None:
+        """Ignore pipeline workflow changes when selecting Molecule scenarios."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write(".github/workflows/pipeline.yml", "name: Pipeline\n")
+        base = self.commit("Initial pipeline")
+
+        self.write(".github/workflows/pipeline.yml", "name: Updated pipeline\n")
+        head = self.commit("Update pipeline workflow")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("none", []),
+            self.detect_changes(base, head),
+        )
+
+    def test_workflow_only_change_is_a_no_op(self) -> None:
+        """Ignore workflow-only changes when selecting Molecule scenarios."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write(".github/workflows/molecule.yml", "name: Molecule\n")
+        base = self.commit("Initial Molecule workflow")
+
+        self.write(".github/workflows/molecule.yml", "name: Updated Molecule\n")
+        head = self.commit("Update Molecule workflow")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("none", []),
+            self.detect_changes(base, head),
+        )
+
+    def test_unclassified_path_requires_full_run(self) -> None:
+        """Select a full run for paths not classified as CI or Ansible inputs."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write("custom-config.yml", "setting: old\n")
+        base = self.commit("Initial configuration")
+
+        self.write("custom-config.yml", "setting: new\n")
+        head = self.commit("Update custom configuration")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("full", []),
+            self.detect_changes(base, head),
+        )
+
+    def test_ci_tooling_changes_without_role_changes_are_a_no_op(self) -> None:
+        """Ignore CI tooling changes when no Ansible files changed."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write(".github/scripts/ansible_changes.py", "old detector\n")
+        self.write(".github/workflows/molecule.yml", "old workflow\n")
+        self.write(".github/workflows/pipeline.yml", "old pipeline\n")
+        self.write("tests/ci/test_ansible_changes.py", "old test\n")
+        base = self.commit("Initial CI tooling")
+
+        self.write(".github/scripts/ansible_changes.py", "new detector\n")
+        self.write(".github/workflows/molecule.yml", "new workflow\n")
+        self.write(".github/workflows/pipeline.yml", "new pipeline\n")
+        self.write("tests/ci/test_ansible_changes.py", "new test\n")
+        head = self.commit("Update CI tooling")
 
         self.assertEqual(
             ansible_changes.ChangePlan("none", []),
