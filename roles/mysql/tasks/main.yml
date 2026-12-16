@@ -79,16 +79,26 @@
       - "ALTER USER 'root'@'localhost' IDENTIFIED WITH auth_socket;"
   changed_when: true
 
-- name: Disable binary logging in MySQL
-  when: mysql_disable_binary_logging
+- name: Configure MySQL settings
   become: true
   community.general.ini_file:
     path: /etc/mysql/mysql.conf.d/mysqld.cnf
     section: mysqld
-    option: disable_log_bin
-    allow_no_value: true
+    option: "{{ item.option }}"
+    value: "{{ item.value | default(omit) }}"
+    allow_no_value: "{{ item.allow_no_value | default(false) }}"
     create: false
     owner: root
     group: root
     mode: "0644"
+  loop: "{{ mysql_settings }}"
+  when: item.enabled | default(true) | bool
   notify: Restart mysql
+
+- name: Validate MySQL configuration before restart
+  become: true
+  ansible.builtin.command:
+    argv:
+      - mysqld
+      - --validate-config
+  changed_when: false

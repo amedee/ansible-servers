@@ -41,3 +41,34 @@
       ansible.builtin.assert:
         that:
           - mysql_root_plugin.query_result[0][0].plugin == 'auth_socket'
+
+    - name: Get MySQL settings
+      ansible.mysql.mysql_query:
+        query: >-
+          SELECT
+            @@GLOBAL.log_bin AS log_bin,
+            @@GLOBAL.max_connections AS max_connections,
+            @@GLOBAL.innodb_log_buffer_size AS innodb_log_buffer_size,
+            @@GLOBAL.key_buffer_size AS key_buffer_size,
+            @@GLOBAL.performance_schema_digests_size AS performance_schema_digests_size,
+            @@GLOBAL.performance_schema_events_statements_history_long_size AS statements_history_long_size,
+            @@GLOBAL.performance_schema_events_transactions_history_long_size AS transactions_history_long_size,
+            @@GLOBAL.performance_schema_events_waits_history_long_size AS waits_history_long_size,
+            @@GLOBAL.performance_schema_events_stages_history_long_size AS stages_history_long_size;
+        login_user: root
+        login_unix_socket: /run/mysqld/mysqld.sock
+      register: mysql_settings
+      changed_when: false
+
+    - name: Verify MySQL settings
+      ansible.builtin.assert:
+        that:
+          - mysql_settings.query_result[0][0].log_bin | int == 0
+          - mysql_settings.query_result[0][0].max_connections | int == 30
+          - mysql_settings.query_result[0][0].innodb_log_buffer_size | int == 16777216
+          - mysql_settings.query_result[0][0].key_buffer_size | int == 4194304
+          - mysql_settings.query_result[0][0].performance_schema_digests_size | int == 2000
+          - mysql_settings.query_result[0][0].statements_history_long_size | int == 0
+          - mysql_settings.query_result[0][0].transactions_history_long_size | int == 0
+          - mysql_settings.query_result[0][0].waits_history_long_size | int == 0
+          - mysql_settings.query_result[0][0].stages_history_long_size | int == 0
