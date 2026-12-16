@@ -16,6 +16,7 @@ on: # yamllint disable-line rule:truthy
       - "!ansible.cfg"
       - "!requirements*.txt"
       - "!requirements.yml"
+      - "!roles/*/molecule/**"
   schedule:
     - cron: "10 3 * * SAT"
   workflow_dispatch:
