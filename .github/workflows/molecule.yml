@@ -42,6 +42,11 @@ on: # yamllint disable-line rule:truthy
         required: false
         type: string
         default: '[]'
+      use_caller_changes:
+        description: Use the change selection provided by the caller
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
 
 concurrency:
@@ -72,7 +77,9 @@ jobs:
 
       - name: Detect changed Ansible roles
         id: detect
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'push' && !inputs.use_caller_changes)
         env:
           MOLECULE_ONLY: ${{ github.event_name == 'push' }}
           BASE_SHA: >-

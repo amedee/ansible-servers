@@ -132,6 +132,7 @@ jobs:
     with:
       mode: ${{ needs.changes.outputs.mode }}
       roles: ${{ needs.changes.outputs.roles }}
+      use_caller_changes: true
 
   deploy:
     name: 🚀 Deploy to Production
