@@ -12,3 +12,9 @@
   retries: 3
   delay: 30
   until: php__apt_result is succeeded
+
+- name: Ensure PHP-FPM is enabled and running
+  ansible.builtin.service:
+    name: "php{{ php_version }}-fpm"
+    enabled: true
+    state: started
