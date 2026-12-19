@@ -3,9 +3,9 @@ driver:
   name: docker
 
 platforms:
-  - name: instance
-    hostname: instance.test
-    image: geerlingguy/docker-ubuntu2404-ansible:latest
+  - name: instance-resolute
+    hostname: instance-resolute.test
+    image: geerlingguy/docker-ubuntu2604-ansible:latest
     pre_build_image: true
     groups:
       - default_hosts
@@ -32,6 +32,10 @@ provisioner:
   env:
     ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
     ANSIBLE_REMOTE_TMP: /tmp/.ansible/tmp
+  inventory:
+    host_vars:
+      instance-resolute:
+        ansible_user: root
 
 scenario:
   test_sequence:

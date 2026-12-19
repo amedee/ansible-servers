@@ -1,5 +1,5 @@
 ---
-nginx_apt_suite: noble
+nginx_apt_suite: "{{ ansible_facts.distribution_release }}"
 nginx_directory: /var/www/html
 nginx_hostname: example.com
 nginx_php_version: "8.5"

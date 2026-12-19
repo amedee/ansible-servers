@@ -6,3 +6,11 @@
     - name: Random startup delay
       ansible.builtin.pause:
         seconds: "{{ 5 + (inventory_hostname | hash('md5') | int(base=16) % 30) }}"
+
+    - name: Install Dovecot test dependencies
+      ansible.builtin.apt:
+        name:
+          - file
+          - rsync
+        state: present
+        update_cache: true

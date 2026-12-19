@@ -6,3 +6,11 @@
     - name: Random startup delay
       ansible.builtin.pause:
         seconds: "{{ 5 + (inventory_hostname | hash('md5') | int(base=16) % 30) }}"
+
+    - name: Install Nginx test dependencies
+      ansible.builtin.apt:
+        name:
+          - logrotate
+          - python3-debian
+        state: present
+        update_cache: true
