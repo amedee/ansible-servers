@@ -28,6 +28,10 @@ provisioner:
   env:
     ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
     ANSIBLE_REMOTE_TMP: /tmp/.ansible/tmp
+  inventory:
+    host_vars:
+      duplicity-resolute:
+        ansible_user: root
 
 scenario:
   test_sequence:
