@@ -3,6 +3,11 @@
   ansible.builtin.apt:
     name: gnupg
     state: present
+    update_cache: true
+    update_cache_retries: 20
+    update_cache_retry_max_delay: 60
+    cache_valid_time: 86400 # One day
+    lock_timeout: 300 # 5 minutes
 
 - name: Check if requested GPG keys are already present
   ansible.builtin.command:
