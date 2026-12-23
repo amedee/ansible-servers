@@ -1,4 +1,5 @@
 ---
+postfix_ses_sendmail_commit: e507694325521be64dd1b1a91b1fa825bcdfd94c491251bdbbb4355de7ed8f90 # pragma: allowlist secret
 postfix_inbound: false
 postfix_invalid_recipients: []
 postfix_recipient_domains:
