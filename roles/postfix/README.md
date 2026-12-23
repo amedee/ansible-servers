@@ -9,6 +9,7 @@ Configure Postfix mail delivery and filtering.
   - [postfix_inbound](#postfix_inbound)
   - [postfix_invalid_recipients](#postfix_invalid_recipients)
   - [postfix_recipient_domains](#postfix_recipient_domains)
+  - [postfix_ses_sendmail_commit](#postfix_ses_sendmail_commit)
 - [Dependencies](#dependencies)
 - [License](#license)
 - [Author](#author)
@@ -44,6 +45,14 @@ postfix_invalid_recipients: []
 ```YAML
 postfix_recipient_domains:
   - localhost
+```
+
+### postfix_ses_sendmail_commit
+
+#### Default value
+
+```YAML
+postfix_ses_sendmail_commit: e507694325521be64dd1b1a91b1fa825bcdfd94c491251bdbbb4355de7ed8f90
 ```
 
 ## Dependencies
