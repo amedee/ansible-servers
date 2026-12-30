@@ -96,6 +96,22 @@ class AnsibleChangesTest(unittest.TestCase):
             self.detect_changes(base, head),
         )
 
+    def test_ci_python_requirements_do_not_run_molecule(self) -> None:
+        """Ignore Python requirements that Molecule does not install."""
+        self.write("roles/php/tasks/main.yml", "- name: PHP\n")
+        self.write("requirements.txt", "boto3==1.0.0\n")
+        self.write("requirements-ansible-updater.txt", "requests==1.0.0\n")
+        base = self.commit("Initial CI Python requirements")
+
+        self.write("requirements.txt", "boto3==2.0.0\n")
+        self.write("requirements-ansible-updater.txt", "requests==2.0.0\n")
+        head = self.commit("Update CI Python requirements")
+
+        self.assertEqual(
+            ansible_changes.ChangePlan("none", []),
+            self.detect_changes(base, head),
+        )
+
     def test_deleted_or_renamed_role_requires_full_run(self) -> None:
         """Select the full run when a role is removed or renamed."""
         self.write("roles/old/tasks/main.yml", "- name: Old role\n")
