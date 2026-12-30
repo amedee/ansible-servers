@@ -1,5 +1,10 @@
 ---
 nginx_apt_suite: "{{ ansible_facts['distribution_release'] }}"
+# Recurring scanner agents confirmed in the WordPress Redirection 404 logs.
+nginx_blocked_user_agents:
+  - Go-http-client
+  - Friendica
+  - Fedimon
 nginx_default_indexfiles:
   - index.php
   - index.html

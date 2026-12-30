@@ -8,8 +8,21 @@
       - nginx
       - "php{{ nginx_php_version }}"
       - "php{{ nginx_php_version }}-fpm"
+    nginx_test_allowed_user_agents:
+      - curl
+      - >-
+        Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
 
   tasks:
+    - name: Load nginx role defaults for verification
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../defaults/main.yml"
+        name: nginx_role_defaults
+
+    - name: Set blocked user agents for verification probes
+      ansible.builtin.set_fact:
+        nginx_blocked_user_agents: "{{ nginx_role_defaults.nginx_blocked_user_agents }}"
+
     - name: Render HTTPS site configuration for verification
       ansible.builtin.set_fact:
         nginx_https_site_config: >-
@@ -26,6 +39,7 @@
           - "'listen 443 ssl;' in nginx_https_site_config"
           - "'listen [::]:443 ssl;' in nginx_https_site_config"
           - "'http2 on;' in nginx_https_site_config"
+          - nginx_https_site_config.count('if ($nginx_blocked_user_agent)') == 2
 
     - name: Gather package facts
       ansible.builtin.package_facts:
@@ -107,3 +121,92 @@
       ansible.builtin.assert:
         that:
           - nginx_test.rc == 0
+
+    - name: Read nginx user-agent blocklist configuration
+      ansible.builtin.slurp:
+        src: /etc/nginx/conf.d/user-agent-blocklist.conf
+      register: nginx_user_agent_blocklist_config
+
+    - name: Verify the default blocked user agents are configured
+      ansible.builtin.assert:
+        that:
+          - nginx_role_defaults.nginx_blocked_user_agents == ['Go-http-client', 'Friendica', 'Fedimon']
+          - >-
+            'map $http_user_agent $nginx_blocked_user_agent {' in
+            (nginx_user_agent_blocklist_config.content | b64decode)
+          - >-
+            (nginx_user_agent_blocklist_config.content | b64decode).count(' 1;') ==
+            nginx_blocked_user_agents | length
+
+    - name: Copy nginx user-agent probe helper
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/files/user_agent_probe.py"
+        dest: /tmp/nginx-user-agent-probe.py
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Send blocked user-agent requests
+      ansible.builtin.command:
+        argv:
+          - python3
+          - /tmp/nginx-user-agent-probe.py
+          - --host
+          - "{{ item.1 }}"
+          - --user-agent
+          - "Molecule {{ item.0 | upper }} scanner"
+          - --path
+          - /user-agent-blocklist-smoketest
+      loop: "{{ nginx_blocked_user_agents | product([nginx_hostname, 'unmatched.example']) | list }}"
+      register: nginx_blocked_user_agent_requests
+      changed_when: false
+
+    - name: Verify blocked user-agent requests receive no response
+      ansible.builtin.assert:
+        that:
+          - item.stdout == ''
+      loop: "{{ nginx_blocked_user_agent_requests.results }}"
+
+    - name: Send allowed user-agent requests
+      ansible.builtin.command:
+        argv:
+          - python3
+          - /tmp/nginx-user-agent-probe.py
+          - --host
+          - "{{ item.1 }}"
+          - --user-agent
+          - "{{ item.0 }}"
+          - --path
+          - /
+      loop: >-
+        {{ nginx_test_allowed_user_agents |
+        product([nginx_hostname, 'unmatched.example']) | list }}
+      register: nginx_allowed_user_agent_requests
+      changed_when: false
+
+    - name: Verify allowed user-agent requests are not blocked
+      ansible.builtin.assert:
+        that:
+          - item.stdout.startswith('HTTP/1.1 ')
+          - not item.stdout.startswith('HTTP/1.1 444 ')
+      loop: "{{ nginx_allowed_user_agent_requests.results }}"
+
+    - name: Read nginx access log after blocked requests
+      ansible.builtin.slurp:
+        src: /var/log/nginx/access.log
+      register: nginx_access_log
+
+    - name: Verify blocked requests retain request, user agent, and status in the log
+      ansible.builtin.assert:
+        that:
+          - >-
+            '"GET /user-agent-blocklist-smoketest HTTP/1.1" 444' in
+            (nginx_access_log.content | b64decode)
+          - >-
+            (nginx_access_log.content | b64decode).count(
+              '"GET /user-agent-blocklist-smoketest HTTP/1.1" 444'
+            ) == (nginx_blocked_user_agents | length) * 2
+          - >-
+            ('"Molecule ' ~ (item | upper) ~ ' scanner"') in
+            (nginx_access_log.content | b64decode)
+      loop: "{{ nginx_blocked_user_agents }}"

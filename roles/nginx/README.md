@@ -8,6 +8,7 @@ Install and configure Nginx web hosting.
 - [Default Variables](#default-variables)
   - [nginx_apt_pinning_files](#nginx_apt_pinning_files)
   - [nginx_apt_suite](#nginx_apt_suite)
+  - [nginx_blocked_user_agents](#nginx_blocked_user_agents)
   - [nginx_config_files](#nginx_config_files)
   - [nginx_default_indexfiles](#nginx_default_indexfiles)
   - [nginx_directory](#nginx_directory)
@@ -43,6 +44,17 @@ nginx_apt_pinning_files:
 
 ```YAML
 nginx_apt_suite: "{{ ansible_facts['distribution_release'] }}"
+```
+
+### nginx_blocked_user_agents
+
+#### Default value
+
+```YAML
+nginx_blocked_user_agents:
+  - Go-http-client
+  - Friendica
+  - Fedimon
 ```
 
 ### nginx_config_files

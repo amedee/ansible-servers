@@ -59,6 +59,13 @@ jobs:
           INPUTS_HOST: ${{ inputs.host }}
         run: bash .github/scripts/smoketests/web/web-fastcgi-cache-bypass.sh
 
+      - name: Verify user-agent blocklist
+        id: user_agent_blocklist
+        continue-on-error: true
+        env:
+          INPUTS_HOST: ${{ inputs.host }}
+        run: bash .github/scripts/smoketests/web/web-user-agent-blocklist.sh
+
       - name: Verify HTTP to HTTPS redirect
         id: redirect
         continue-on-error: true
@@ -157,6 +164,15 @@ jobs:
             REST=`${{ steps.fastcgi_cache_bypass.outputs.wp_json || 'N/A' }}`,
             XML-RPC=`${{ steps.fastcgi_cache_bypass.outputs.xmlrpc || 'N/A' }}`
 
+          USER_AGENT_BLOCKLIST_RESULT: >-
+            ${{ steps.user_agent_blocklist.outcome == 'success'
+                && '✅ PASS'
+                || '❌ FAIL' }}
+
+          USER_AGENT_BLOCKLIST_DETAILS: >-
+            blocked=`${{ steps.user_agent_blocklist.outputs.blocked || 'N/A' }}`,
+            allowed=`${{ steps.user_agent_blocklist.outputs.allowed || 'N/A' }}`
+
           REDIRECT_RESULT: >-
             ${{ steps.redirect.outcome == 'success'
                 && '✅ PASS'
@@ -239,6 +255,7 @@ jobs:
             echo "| Static asset caching | ${STATIC_ASSET_RESULT} | ${STATIC_ASSET_DETAILS} |"
             echo "| FastCGI cache | ${FASTCGI_CACHE_RESULT} | ${FASTCGI_CACHE_DETAILS} |"
             echo "| FastCGI cache bypass | ${FASTCGI_CACHE_BYPASS_RESULT} | ${FASTCGI_CACHE_BYPASS_DETAILS} |"
+            echo "| User-agent blocklist | ${USER_AGENT_BLOCKLIST_RESULT} | ${USER_AGENT_BLOCKLIST_DETAILS} |"
             echo "| HTTP→HTTPS redirect | ${REDIRECT_RESULT} | ${REDIRECT_DETAILS} |"
             echo "| WordPress login page | ${WP_LOGIN_RESULT} | ${WP_LOGIN_DETAILS} |"
             echo "| SSL certificate | ${SSL_CERT_RESULT} | ${SSL_CERT_DETAILS} |"
@@ -255,6 +272,7 @@ jobs:
           steps.static_asset.outcome != 'success' ||
           steps.fastcgi_cache.outcome != 'success' ||
           steps.fastcgi_cache_bypass.outcome != 'success' ||
+          steps.user_agent_blocklist.outcome != 'success' ||
           steps.redirect.outcome != 'success' ||
           steps.wp_login.outcome != 'success' ||
           steps.ssl_cert.outcome != 'success' ||
