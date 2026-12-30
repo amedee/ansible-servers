@@ -4,6 +4,10 @@ server {
     index {{ nginx_default_indexfiles | default(['index.php']) | join(' ') }};
     server_name {{ nginx_hostname }};
 
+    if ($nginx_blocked_user_agent) {
+        return 444;
+    }
+
     set $skip_cache 0;
 
     # Never cache POST requests
@@ -147,6 +151,10 @@ server {
     listen 80 default_server;
     listen [::]:80 default_server;
     server_name _;
+
+    if ($nginx_blocked_user_agent) {
+        return 444;
+    }
 
     server_tokens off;
 

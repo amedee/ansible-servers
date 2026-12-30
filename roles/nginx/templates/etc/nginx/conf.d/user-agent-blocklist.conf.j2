@@ -1,0 +1,6 @@
+map $http_user_agent $nginx_blocked_user_agent {
+    default 0;
+{% for user_agent in nginx_blocked_user_agents %}
+    "~*{{ user_agent | regex_escape }}" 1;
+{% endfor %}
+}
