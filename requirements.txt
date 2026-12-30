@@ -1,5 +1,2 @@
 boto3==1.45.5
 botocore==1.45.5
-packaging==26.4
-requests==2.34.2
-ruamel.yaml==0.19.1
