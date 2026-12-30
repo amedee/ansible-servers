@@ -20,7 +20,6 @@ on: # yamllint disable-line rule:truthy
       - 'group_vars/**'
       - 'host_vars/**'
       - 'requirements.yml'
-      - 'requirements.txt'
       - 'ansible.cfg'
       - 'requirements-molecule.txt'
       - '.github/actions/setup-python-pip/**'

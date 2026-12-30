@@ -11,7 +11,6 @@ on: # yamllint disable-line rule:truthy
     paths:
       - "**/*.py"
       - ".flake8"
-      - "requirements.txt"
       - ".github/actions/setup-python-pip/action.yml"
   push:
     branches:
@@ -20,7 +19,6 @@ on: # yamllint disable-line rule:truthy
       - ".github/workflows/flake8.yml"
       - "**/*.py"
       - ".flake8"
-      - "requirements.txt"
       - ".github/actions/setup-python-pip/action.yml"
       - "!.github/workflows/pipeline.yml"
       - "!group_vars/**"

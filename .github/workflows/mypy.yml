@@ -11,7 +11,7 @@ on: # yamllint disable-line rule:truthy
     paths:
       - "**/*.py"
       - ".mypy.ini"
-      - "requirements.txt"
+      - "requirements-ansible-updater.txt"
       - ".github/actions/setup-python-pip/action.yml"
   push:
     branches:
@@ -20,7 +20,7 @@ on: # yamllint disable-line rule:truthy
       - ".github/workflows/mypy.yml"
       - "**/*.py"
       - ".mypy.ini"
-      - "requirements.txt"
+      - "requirements-ansible-updater.txt"
       - ".github/actions/setup-python-pip/action.yml"
       - "!.github/workflows/pipeline.yml"
       - "!group_vars/**"
@@ -51,6 +51,8 @@ jobs:
 
       - name: Set up Python
         uses: ./.github/actions/setup-python-pip
+        with:
+          requirements-file: requirements-ansible-updater.txt
 
       - name: Install mypy and type stubs
         run: >-

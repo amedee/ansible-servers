@@ -12,8 +12,8 @@ GLOBAL_PATHS = {
     "ansible.cfg",
     "requirements-molecule.txt",
     "requirements.yml",
-    "requirements.txt",
 }
+IGNORED_FILES = {"requirements.txt", "requirements-ansible-updater.txt"}
 GLOBAL_DIRECTORIES = {"group_vars", "host_vars", "inventory", "playbooks"}
 IGNORED_DIRECTORIES = {".github", "tests"}
 
@@ -62,7 +62,7 @@ def classify_path(path: str, head_roles: set[str]) -> tuple[bool, str | None]:
     """Return whether a path requires a full run and its changed role, if any."""
     parts = pathlib.PurePosixPath(path).parts
 
-    if not path or path.endswith(".md") or (parts and parts[0] in IGNORED_DIRECTORIES):
+    if not path or path in IGNORED_FILES or path.endswith(".md") or (parts and parts[0] in IGNORED_DIRECTORIES):
         return False, None
 
     if path in GLOBAL_PATHS or (parts and parts[0] in GLOBAL_DIRECTORIES):

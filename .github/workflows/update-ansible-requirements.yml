@@ -7,7 +7,7 @@ on: # yamllint disable-line rule:truthy
       - main
     paths:
       - ".github/workflows/update-ansible-requirements.yml"
-      - "requirements.txt"
+      - "requirements-ansible-updater.txt"
       - "requirements.yml"
       - ".github/actions/setup-python-pip/action.yml"
       - ".github/scripts/update_ansible_requirements.py"
@@ -40,7 +40,7 @@ jobs:
       - name: 🐍 Setup Python and Install Dependencies
         uses: ./.github/actions/setup-python-pip
         with:
-          requirements-file: "requirements.txt"
+          requirements-file: "requirements-ansible-updater.txt"
 
       - name: 🔄 Update requirements.yml
         run: python .github/scripts/update_ansible_requirements.py
