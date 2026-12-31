@@ -118,15 +118,21 @@
           PHP-FPM {{ php_version }} configuration test failed:
           {{ php_fpm_config_test.stderr }}
 
+    - name: Copy PHP-FPM socket probe helper
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/files/tmp/php_fpm_socket_probe.py"
+        dest: /tmp/php-fpm-socket-probe.py
+        owner: root
+        group: root
+        mode: "0644"
+
     - name: Test PHP-FPM socket accepts connections
       ansible.builtin.command:
         argv:
           - python3
-          - -c
-          - |
-            import socket
-            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
-                sock.connect("{{ php_fpm_socket }}")
+          - /tmp/php-fpm-socket-probe.py
+          - --socket
+          - "{{ php_fpm_socket }}"
       changed_when: false
 
     - name: Install FastCGI test utility
