@@ -5,6 +5,15 @@ nginx_blocked_user_agents:
   - Go-http-client
   - Friendica
   - Fedimon
+nginx_blocked_paths:
+  exact:
+    - /config.json
+  regex:
+    - '^/\.env(?:\.[^/]+)?$'
+    - '^/\.git(?:/|$)'
+    - '^/\.ssh(?:/|$)'
+    - '^/actuator(?:/|$)'
+    - '^/HTML(?:/|$)'
 nginx_default_indexfiles:
   - index.php
   - index.html

@@ -75,6 +75,15 @@
     mode: "0644"
   notify: Reload nginx
 
+- name: Deploy nginx path blocklist
+  ansible.builtin.template:
+    src: etc/nginx/conf.d/path-blocklist.conf.j2
+    dest: /etc/nginx/conf.d/path-blocklist.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
 - name: Copy website config file
   ansible.builtin.template:
     src: etc/nginx/sites-available/website.j2

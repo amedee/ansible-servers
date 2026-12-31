@@ -8,6 +8,32 @@
       - nginx
       - "php{{ nginx_php_version }}"
       - "php{{ nginx_php_version }}-fpm"
+    nginx_test_blocked_paths:
+      - /.env
+      - /.env.production
+      - /.git
+      - /.git/config
+      - /.ssh
+      - /.ssh/id_rsa
+      - /actuator
+      - /actuator/health
+      - /HTML
+      - /HTML/index.html
+      - /config.json
+      - /.env.production?smoke_test=1
+      - /config.json?smoke_test=1
+    nginx_test_allowed_paths:
+      - /
+      - /wp-content/
+      - /.well-known/
+      - /api/
+      - /config/
+      - /.environment
+      - /.gitignore
+      - /.ssh-key
+      - /actuatorish
+      - /HTML-assets
+      - /config.json/extra
     nginx_test_allowed_user_agents:
       - curl
       - >-
@@ -22,6 +48,7 @@
     - name: Set blocked user agents for verification probes
       ansible.builtin.set_fact:
         nginx_blocked_user_agents: "{{ nginx_role_defaults.nginx_blocked_user_agents }}"
+        nginx_blocked_paths: "{{ nginx_role_defaults.nginx_blocked_paths }}"
 
     - name: Render HTTPS site configuration for verification
       ansible.builtin.set_fact:
@@ -39,6 +66,7 @@
           - "'listen 443 ssl;' in nginx_https_site_config"
           - "'listen [::]:443 ssl;' in nginx_https_site_config"
           - "'http2 on;' in nginx_https_site_config"
+          - nginx_https_site_config.count('if ($nginx_blocked_path)') == 2
           - nginx_https_site_config.count('if ($nginx_blocked_user_agent)') == 2
 
     - name: Gather package facts
@@ -138,10 +166,27 @@
             (nginx_user_agent_blocklist_config.content | b64decode).count(' 1;') ==
             nginx_blocked_user_agents | length
 
-    - name: Copy nginx user-agent probe helper
+    - name: Read nginx path blocklist configuration
+      ansible.builtin.slurp:
+        src: /etc/nginx/conf.d/path-blocklist.conf
+      register: nginx_path_blocklist_config
+
+    - name: Verify the default blocked paths are configured
+      ansible.builtin.assert:
+        that:
+          - nginx_role_defaults.nginx_blocked_paths.exact == ['/config.json']
+          - >-
+            'map $uri $nginx_blocked_path {' in
+            (nginx_path_blocklist_config.content | b64decode)
+          - >-
+            (nginx_path_blocklist_config.content | b64decode).count(' 1;') ==
+            nginx_role_defaults.nginx_blocked_paths.exact | length +
+            nginx_role_defaults.nginx_blocked_paths.regex | length
+
+    - name: Copy nginx HTTP probe helper
       ansible.builtin.copy:
-        src: "{{ playbook_dir }}/files/user_agent_probe.py"
-        dest: /tmp/nginx-user-agent-probe.py
+        src: "{{ playbook_dir }}/files/nginx_http_probe.py"
+        dest: /tmp/nginx-http-probe.py
         owner: root
         group: root
         mode: "0644"
@@ -150,7 +195,7 @@
       ansible.builtin.command:
         argv:
           - python3
-          - /tmp/nginx-user-agent-probe.py
+          - /tmp/nginx-http-probe.py
           - --host
           - "{{ item.1 }}"
           - --user-agent
@@ -171,7 +216,7 @@
       ansible.builtin.command:
         argv:
           - python3
-          - /tmp/nginx-user-agent-probe.py
+          - /tmp/nginx-http-probe.py
           - --host
           - "{{ item.1 }}"
           - --user-agent
@@ -190,6 +235,49 @@
           - item.stdout.startswith('HTTP/1.1 ')
           - not item.stdout.startswith('HTTP/1.1 444 ')
       loop: "{{ nginx_allowed_user_agent_requests.results }}"
+
+    - name: Send blocked path requests
+      ansible.builtin.command:
+        argv:
+          - python3
+          - /tmp/nginx-http-probe.py
+          - --host
+          - "{{ nginx_hostname }}"
+          - --user-agent
+          - Molecule path blocklist probe
+          - --path
+          - "{{ item }}"
+      loop: "{{ nginx_test_blocked_paths }}"
+      register: nginx_blocked_path_requests
+      changed_when: false
+
+    - name: Verify blocked path requests receive no response
+      ansible.builtin.assert:
+        that:
+          - item.stdout == ''
+      loop: "{{ nginx_blocked_path_requests.results }}"
+
+    - name: Send allowed path requests
+      ansible.builtin.command:
+        argv:
+          - python3
+          - /tmp/nginx-http-probe.py
+          - --host
+          - "{{ nginx_hostname }}"
+          - --user-agent
+          - Molecule path blocklist probe
+          - --path
+          - "{{ item }}"
+      loop: "{{ nginx_test_allowed_paths }}"
+      register: nginx_allowed_path_requests
+      changed_when: false
+
+    - name: Verify allowed paths receive a normal HTTP response
+      ansible.builtin.assert:
+        that:
+          - item.stdout.startswith('HTTP/1.1 ')
+          - not item.stdout.startswith('HTTP/1.1 444 ')
+      loop: "{{ nginx_allowed_path_requests.results }}"
 
     - name: Read nginx access log after blocked requests
       ansible.builtin.slurp:
@@ -210,3 +298,11 @@
             ('"Molecule ' ~ (item | upper) ~ ' scanner"') in
             (nginx_access_log.content | b64decode)
       loop: "{{ nginx_blocked_user_agents }}"
+
+    - name: Verify blocked paths retain request and status in the log
+      ansible.builtin.assert:
+        that:
+          - >-
+            ('"GET ' ~ item ~ ' HTTP/1.1" 444') in
+            (nginx_access_log.content | b64decode)
+      loop: "{{ nginx_test_blocked_paths }}"

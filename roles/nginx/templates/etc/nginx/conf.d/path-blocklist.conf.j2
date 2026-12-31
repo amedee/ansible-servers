@@ -1,0 +1,9 @@
+map $uri $nginx_blocked_path {
+    default 0;
+{% for path in nginx_blocked_paths['exact'] %}
+    {{ path }} 1;
+{% endfor %}
+{% for pattern in nginx_blocked_paths['regex'] %}
+    ~{{ pattern }} 1;
+{% endfor %}
+}
